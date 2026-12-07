@@ -38,7 +38,6 @@
         }
         .logo { font-size: 26px; font-weight: 800; white-space: nowrap; }
         .logo span { color: var(--purple); }
-        .page-title { margin: 0; font-size: 18px; }
         main {
             width: min(950px, 100%);
             margin: 0 auto;
@@ -197,7 +196,6 @@
 <body>
     <header class="top-bar">
         <a class="logo" href="/home"><span>●</span> albumly</a>
-        <h1 class="page-title">Edit profile</h1>
     </header>
 
     <main>
@@ -234,7 +232,7 @@
                 <button class="button" type="button" id="closePicker" aria-label="Close album search">×</button>
             </div>
             <form class="picker-form" id="albumSearchForm">
-                <input type="search" id="albumSearchInput" placeholder="Search albums or artists..." aria-label="Search albums or artists" required>
+                <input type="search" id="albumSearchInput" placeholder="Search albums or artists..." aria-label="Search albums or artists" autocomplete="off" required>
                 <button class="button primary" type="submit">Search</button>
             </form>
             <p class="status" id="searchStatus" role="status" aria-live="polite"></p>
@@ -247,9 +245,12 @@
         const albumPicker = document.getElementById("albumPicker");
         const pickerResults = document.getElementById("pickerResults");
         const searchStatus = document.getElementById("searchStatus");
+        const albumSearchInput = document.getElementById("albumSearchInput");
         const profile = { bio: "", favorites: [null, null, null, null] };
         let activeSlot = null;
         let pickerTrigger = null;
+        let albumSearchTimeout = null;
+        let albumSearchController = null;
 
         function setStatus(element, message, isError = false) {
             element.textContent = message;
@@ -339,12 +340,15 @@
             activeSlot = slot;
             pickerTrigger = trigger;
             albumPicker.hidden = false;
+            albumSearchInput.value = "";
             pickerResults.replaceChildren();
             setStatus(searchStatus, "Search for an album to feature in slot " + (slot + 1) + ".");
-            document.getElementById("albumSearchInput").focus();
+            albumSearchInput.focus();
         }
 
         function closePicker(restoreFocus = true) {
+            clearTimeout(albumSearchTimeout);
+            albumSearchController?.abort();
             albumPicker.hidden = true;
             activeSlot = null;
             if (restoreFocus && pickerTrigger) pickerTrigger.focus();
@@ -352,15 +356,34 @@
         }
 
         async function searchAlbums(query) {
+            clearTimeout(albumSearchTimeout);
+            albumSearchController?.abort();
+            query = query.trim();
+            if (query.length < 2 || activeSlot === null || albumPicker.hidden) {
+                pickerResults.replaceChildren();
+                return;
+            }
+
+            const slot = activeSlot;
+            const controller = new AbortController();
+            albumSearchController = controller;
             pickerResults.replaceChildren();
             setStatus(searchStatus, "Searching...");
             try {
                 const response = await fetch("/api/albums?q=" + encodeURIComponent(query), {
-                    headers: { "Accept": "application/json" }
+                    headers: { "Accept": "application/json" },
+                    signal: controller.signal
                 });
                 const data = await response.json();
                 if (!response.ok) {
                     throw new Error(data.error || "Album search failed.");
+                }
+                if (
+                    activeSlot !== slot ||
+                    albumSearchInput.value.trim() !== query ||
+                    albumPicker.hidden
+                ) {
+                    return;
                 }
                 if (!Array.isArray(data.albums) || !data.albums.length) {
                     setStatus(searchStatus, "No albums found. Try another search.");
@@ -407,7 +430,14 @@
                     pickerResults.appendChild(card);
                 });
             } catch (error) {
+                if (error.name === "AbortError") {
+                    return;
+                }
                 setStatus(searchStatus, error.message || "Album search failed.", true);
+            } finally {
+                if (albumSearchController === controller) {
+                    albumSearchController = null;
+                }
             }
         }
 
@@ -441,9 +471,27 @@
             }
         });
 
+        albumSearchInput.addEventListener("input", () => {
+            const query = albumSearchInput.value.trim();
+            clearTimeout(albumSearchTimeout);
+            albumSearchController?.abort();
+
+            if (query.length < 2) {
+                pickerResults.replaceChildren();
+                setStatus(
+                    searchStatus,
+                    query ? "Enter at least 2 characters to search." :
+                        "Search for an album to feature in slot " + (activeSlot + 1) + "."
+                );
+                return;
+            }
+
+            albumSearchTimeout = setTimeout(() => searchAlbums(query), 300);
+        });
+
         document.getElementById("albumSearchForm").addEventListener("submit", event => {
             event.preventDefault();
-            searchAlbums(document.getElementById("albumSearchInput").value.trim());
+            searchAlbums(albumSearchInput.value);
         });
         document.getElementById("closePicker").addEventListener("click", () => closePicker());
         albumPicker.addEventListener("click", event => {

@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>albumly - Search</title>
+    <link rel="stylesheet" href="/assets/review-editor.css">
+    <link rel="stylesheet" href="/assets/account-nav.css">
+    <script src="/assets/account-nav.js" defer></script>
     <style>
         * {
             box-sizing: border-box;
@@ -340,227 +343,6 @@
             color: var(--text);
         }
 
-        /* Popup lives in the same document as the results grid */
-        /* Review popup: backdrop and dialog */
-        #reviewBackdrop[hidden] {
-            display: none;
-        }
-
-        .review-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 10;
-            display: grid;
-            place-items: center;
-            padding: 16px;
-            background: rgba(0, 0, 0, .55);
-        }
-
-        .review-modal {
-            width: min(900px, 100%);
-            max-height: calc(100vh - 32px);
-            overflow-y: auto;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            color: var(--text);
-            background: var(--panel);
-        }
-
-        .review-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 24px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .review-header h2 {
-            margin: 0;
-            color: var(--text);
-            font-size: 20px;
-        }
-
-        /* Review popup: album details and form controls */
-        .review-content {
-            display: grid;
-            grid-template-columns: 180px minmax(0, 1fr);
-            gap: 32px;
-            padding: 32px;
-        }
-
-        .review-cover {
-            width: 180px;
-            height: 180px;
-            border-radius: 6px;
-            background: #121923;
-            box-shadow: none;
-        }
-
-        .review-cover img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 6px;
-        }
-
-        .review-cover span {
-            display: grid;
-            width: 100%;
-            height: 100%;
-            place-items: center;
-            color: var(--muted);
-            font-size: 56px;
-        }
-        #reviewCoverPlaceholder[hidden] {
-            display: none;
-        }
-
-        .review-details {
-            min-width: 0;
-            display: grid;
-            gap: 12px;
-        }
-
-        .review-details h3 {
-            margin: 0px;
-            color: var(--text);
-            font-size: 26px;
-        }
-
-        .review-details p {
-            margin: 0px;
-            color: var(--muted);
-        }
-
-        .review-details input,
-        .review-details textarea {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            font: inherit;
-            color: var(--text);
-            background: #121923;
-        }
-
-        #listenedAt { color-scheme: dark; accent-color: var(--accent); }
-
-        .review-details textarea {
-            min-height: 140px;
-            resize: vertical;
-        }
-
-        .review-options {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 24px;
-        }
-
-        .rating-control span,
-        .like-control span {
-            display: block;
-            margin-bottom: 8px;
-            color: var(--muted);
-            font-weight: bold;
-        }
-
-        .star-rating {
-            position: relative;
-            display: flex;
-            gap: 2px;
-        }
-
-        .clear-rating {
-            position: absolute;
-            right: calc(100% + 8px);
-            top: 50%;
-            transform: translateY(-50%);
-            display: grid;
-            width: 30px;
-            height: 30px;
-            place-items: center;
-            border: 1px solid var(--border);
-            border-radius: 50%;
-            background: #263244;
-            color: var(--muted);
-            font-size: 17px;
-            line-height: 1;
-        }
-
-        .star-rating button,
-        #reviewHeart {
-            border: 0;
-            background: none;
-            color: #ccc;
-            font-size: 38px;
-            line-height: 1;
-            cursor: pointer;
-        }
-        
-        .star-rating button.clear-rating {
-            border: 1px solid var(--border);
-            background: #263244;
-            color: var(--muted);
-            font-size: 17px;
-            cursor: pointer;
-        }
-
-        .star-rating button.clear-rating[hidden] { display: none; }
-
-        .star-rating button.clear-rating:hover {
-            border-color: var(--accent);
-            background: #38465c;
-            color: var(--text);
-        }
-
-        /* Review popup: footer and selected controls */
-        .review-footer {
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            padding: 16px 32px;
-            border-top: 1px solid var(--border);
-            background: #121923;
-        }
-
-        .review-save-status {
-            align-self: center;
-            margin: 0 auto 0 0;
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        #saveReviewButton {
-            padding: 10px 24px;
-            border: 0;
-            border-radius: 6px;
-            color: #10151d;
-            background: var(--accent);
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        #saveReviewButton:hover {
-            background: #5de5c2;
-        }
-
-        #reviewHeart[aria-pressed="true"],
-        .star-rating button[aria-pressed="true"] {
-            color: var(--accent);
-        }
-        .star-rating button:not(.clear-rating) {
-            background-image: linear-gradient(
-                90deg,
-                var(--accent) var(--star-fill, 0%),
-                #536176 var(--star-fill, 0%)
-            );
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
         @media (max-width: 700px) {
             .top-bar {
                 height: auto;
@@ -594,23 +376,6 @@
             .album-result-heading { font-size: 18px; }
         }
 
-        @media (max-width: 600px) {
-            .review-content {
-                grid-template-columns: 80px minmax(0, 1fr);
-                gap: 16px;
-                padding: 20px 16px;
-            }
-
-            .review-cover {
-                width: 80px;
-                height: 80px;
-            }
-
-            .star-rating button,
-            #reviewHeart {
-                font-size: 30px;
-            }
-        }
     </style>
 </head>
 <body>
@@ -635,9 +400,15 @@
             <div id="searchDropdown" class="search-results-dropdown" hidden></div>
         </div>
 
-        <a href="/Settings_page.html" class="profile-link" aria-label="Open settings">
-            ⚙ Settings
-        </a>
+        <div class="header-actions">
+            <a class="account-link" href="/profile" aria-label="Open profile for {{username}}">
+                <span class="account-avatar" data-username="{{username}}" aria-hidden="true"></span>
+                <span class="account-name">{{username}}</span>
+            </a>
+            <a href="/Settings_page.html" class="profile-link" aria-label="Open settings">
+                ⚙ Settings
+            </a>
+        </div>
     </header>
 
     <!-- Search results appear here -->
@@ -652,85 +423,9 @@
         </aside>
     </section>
 
-    <!-- Review popup -->
-    <div class="review-backdrop" id="reviewBackdrop" hidden>
+    <div id="review-editor-root"></div>
 
-        <section class="review-modal" role="dialog" aria-modal="true"
-            aria-labelledby="reviewModalTitle">
-
-            <header class="review-header">
-
-                <h2 id="reviewModalTitle">I listened to...</h2>
-
-                <button
-                    type="button"
-                    id="closeReviewButton"
-                    aria-label="Close review"
-                >
-                    &times;
-                </button>
-
-            </header>
-
-            <div class="review-content">
-
-                <div class="review-cover">
-                    <img id="reviewAlbumCover" alt="" hidden>
-                    <span id="reviewCoverPlaceholder" aria-hidden="true">♪</span>
-                </div>
-
-                <div class="review-details">
-
-                    <h3 id="reviewAlbumTitle">Album title</h3>
-                    <p id="reviewAlbumArtist">Artist name</p>
-                    <p id="reviewAlbumYear">Release year</p>
-
-                    <label for="listenedAt">Listened on</label>
-                    <input type="date" id="listenedAt">
-
-                    <label for="reviewText">Review (optional)</label>
-
-                    <textarea
-                        id="reviewText"
-                        maxlength="5000"
-                        placeholder="Add a review"
-                    ></textarea>
-
-                    <div class="review-options">
-
-                        <div class="rating-control">
-                            <span>Rating</span>
-
-                            <div class="star-rating">
-                                <button type="button" class="clear-rating" data-star="0" aria-label="Clear rating" hidden>×</button>
-                                <button type="button" data-star="1" aria-label="1 star">★</button>
-                                <button type="button" data-star="2" aria-label="2 star">★</button>
-                                <button type="button" data-star="3" aria-label="3 star">★</button>
-                                <button type="button" data-star="4" aria-label="4 star">★</button>
-                                <button type="button" data-star="5" aria-label="5 star">★</button>
-                            </div>
-                        </div>
-
-                        <div class="like-control">
-                            <span>Like</span>
-                            <button type="button" id="reviewHeart" aria-pressed="false">♥</button>
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <footer class="review-footer">
-                <p class="review-save-status" id="reviewSaveStatus" role="status" aria-live="polite"></p>
-                <button type="button" id="saveReviewButton">Save</button>
-            </footer>
-
-        </section>
-
-    </div>
-
+    <script src="/assets/review-editor.js"></script>
     <script>
         const searchForm = document.getElementById('topSearchForm');
         const searchInput = document.getElementById('topSearchInput');
@@ -740,8 +435,12 @@
 
         let searchController = null;
         let searchTimeout = null;
-        let selectedRating = 0;
-        let reviewAlbum = null;
+        const reviewEditor = window.createReviewEditor({
+            onSaved: ({ data }) => {
+                searchStatus.textContent =
+                    'Review saved. You have listened to ' + data.albums_listened + ' album(s).';
+            }
+        });
 
         // Signed-out visitors go back to the login screen.
         // (Supabase version: check sb.auth.getSession() instead.)
@@ -812,7 +511,7 @@
             reviewButton.textContent = 'Write a review';
             reviewButton.addEventListener('click', function (event) {
                 event.stopPropagation();
-                openReviewMenu(album);
+                reviewEditor.open(album, null, event.currentTarget);
             });
             actions.appendChild(reviewButton);
             card.append(cover, details, actions);
@@ -986,168 +685,6 @@
             event.preventDefault();
             searchDropdown.hidden = true;
             searchAlbums(searchInput.value);
-        });
-
-        // ---- Review popup ----
-        // Fill the popup with the selected album and reset its form controls.
-        function openReviewMenu(album) {
-            reviewAlbum = album;
-            document.getElementById('reviewAlbumTitle').innerText = album.title;
-            document.getElementById('reviewAlbumArtist').innerText = album.artist;
-            document.getElementById('reviewAlbumYear').innerText = album.release_year;
-
-            const cover = document.getElementById('reviewAlbumCover');
-            const placeholder = document.getElementById('reviewCoverPlaceholder');
-            
-            // set cover to the album cover or a placeholder
-            if (album.album_cover_url) {
-                cover.src = album.album_cover_url;
-                cover.alt = album.title + ' album cover';
-                cover.hidden = false;
-                placeholder.hidden = true;
-            } else {
-                cover.removeAttribute('src');
-                cover.alt = '';
-                cover.hidden = true;
-                placeholder.hidden = false;
-            }
-
-            // get todays date
-            const today = new Date();
-            const yyyy = today.getFullYear();
-            const mm = String(today.getMonth() + 1).padStart(2, '0');
-            const dd = String(today.getDate()).padStart(2, '0');
-
-            // format it to use it as the max for listenedAt date input
-            const formattedToday = `${yyyy}-${mm}-${dd}`;
-            document.getElementById('listenedAt').max = formattedToday;
-
-            // reset review popup elements
-            document.getElementById('listenedAt').value = '';
-            document.getElementById('reviewText').value = '';
-            document.getElementById('reviewHeart').setAttribute('aria-pressed', 'false');
-            updateStars(0);
-
-            // gray out the background and focus the keyboard to the close button
-            document.getElementById('reviewBackdrop').hidden = false;
-            document.getElementById('closeReviewButton').focus();
-        }
-
-        // Update each star's fill and remember the selected rating.
-        function updateStars(rating) {
-            const clearButton = document.querySelector('.clear-rating');
-            clearButton.hidden = rating === 0;
-
-
-            selectedRating = rating;
-
-            document.querySelectorAll('.star-rating button').forEach(function(starButton) {
-                const starNumber = Number(starButton.dataset.star);
-
-                let fill = 0;
-                if (starNumber != 0) {
-                    if (rating >= starNumber) {
-                        fill = 100;
-                    } else if (rating >= starNumber - 0.5) {
-                        fill = 50;
-                    }
-                }
-
-                starButton.style.setProperty('--star-fill', fill + '%');
-                starButton.setAttribute('aria-pressed', fill > 0);
-            });
-        }
-
-        function closeReviewMenu() {
-            document.getElementById('reviewBackdrop').hidden = true;
-        }
-
-        // Register popup interactions after its helper functions are defined.
-        // Clicking a selected whole star again changes it to a half star.
-        document.querySelectorAll('.star-rating button').forEach(function(starButton) {
-            starButton.addEventListener('click', function() {
-                const starNumber = Number(starButton.dataset.star);
-
-                if (selectedRating === starNumber && starNumber != 0) {
-                    updateStars(starNumber - 0.5);
-                } else {
-                    updateStars(starNumber);
-                }
-            });
-        });
-
-        document.getElementById('closeReviewButton').addEventListener('click', function() {
-            closeReviewMenu();
-        });
-
-        document.getElementById('saveReviewButton').addEventListener('click', saveReview);
-
-        async function saveReview() {
-            const saveButton = document.getElementById('saveReviewButton');
-            const saveStatus = document.getElementById('reviewSaveStatus');
-            if (!reviewAlbum || !reviewAlbum.id) {
-                saveStatus.textContent = 'Select an album before saving.';
-                return;
-            }
-
-            saveButton.disabled = true;
-            saveButton.textContent = 'Saving...';
-            saveStatus.textContent = '';
-            try {
-                const response = await fetch('/api/reviews', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        spotify_album_id: reviewAlbum.id,
-                        album_name: reviewAlbum.title,
-                        artist_name: reviewAlbum.artist,
-                        release_year: reviewAlbum.release_year || '',
-                        cover_url: reviewAlbum.album_cover_url || null,
-                        rating: selectedRating || null,
-                        body: document.getElementById('reviewText').value.trim(),
-                        liked: document.getElementById('reviewHeart')
-                            .getAttribute('aria-pressed') === 'true',
-                        listened_on: document.getElementById('listenedAt').value || null
-                    })
-                });
-                const data = await response.json();
-                if (!response.ok) {
-                    throw new Error(data.error || 'Could not save your review.');
-                }
-
-                closeReviewMenu();
-                searchStatus.textContent =
-                    'Review saved. You have listened to ' + data.albums_listened + ' album(s).';
-            } catch (error) {
-                saveStatus.textContent = error.message || 'Could not save your review. Please try again.';
-            } finally {
-                saveButton.disabled = false;
-                saveButton.textContent = 'Save';
-            }
-        }
-    
-        document.getElementById('reviewBackdrop').addEventListener('click', function(event) {
-            if (event.target === document.getElementById('reviewBackdrop')) {
-                closeReviewMenu();
-            }
-        });
-
-        document.getElementById('reviewHeart').addEventListener('click', function() {
-            const heart = document.getElementById('reviewHeart');
-            const isPressed = heart.getAttribute('aria-pressed') === 'true';
-
-            heart.setAttribute('aria-pressed', !isPressed);
-        });
-
-        document.addEventListener('keydown', function(event) {
-            const backdrop = document.getElementById('reviewBackdrop');
-
-            if (event.key === 'Escape' && !backdrop.hidden) {
-                closeReviewMenu();
-            }
         });
 
         // Search automatically if the page URL contains ?q=...

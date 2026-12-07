@@ -25,6 +25,8 @@ PORT = 8080
 SESSION_DAYS = 7
 MAX_BODY_BYTES = 64 * 1024
 SPOTIFY_ID_RE = re.compile(r"[A-Za-z0-9]{22}")
+# Client-credentials requests lack a user country, so Spotify needs an explicit market.
+SPOTIFY_MARKET = "US"
 USERNAME_RE = re.compile(r"[A-Za-z0-9_.-]{3,30}")
 EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 
@@ -215,12 +217,12 @@ def spotify_access_token():
         return _spotify_token["value"]
 
 
-def search_spotify_albums(query):
+def search_spotify_albums(query, limit=9):
     token = spotify_access_token()
     response = requests.get(
         "https://api.spotify.com/v1/search",
         headers={"Authorization": f"Bearer {token}"},
-        params={"q": query, "type": "album", "limit": 9},
+        params={"q": query, "type": "album", "limit": limit},
         timeout=10,
     )
     if response.status_code == 401:
@@ -237,10 +239,102 @@ def search_spotify_albums(query):
             "title": album.get("name"),
             "artist": artists[0].get("name") if artists else "Unknown artist",
             "release_year": (album.get("release_date") or "")[:4],
+            "release_date": album.get("release_date") or "",
+            "release_date_precision": album.get("release_date_precision") or "",
+            "album_type": album.get("album_type") or "",
             "album_cover_url": images[0].get("url") if images else None,
             "spotify_url": (album.get("external_urls") or {}).get("spotify"),
         })
     return albums
+
+
+def spotify_album_summary(album_id):
+    if not SPOTIFY_ID_RE.fullmatch(album_id):
+        raise ValueError("Invalid Spotify album ID")
+
+    token = spotify_access_token()
+    headers = {"Authorization": f"Bearer {token}"}
+    album_response = requests.get(
+        f"https://api.spotify.com/v1/albums/{album_id}",
+        headers=headers,
+        params={"market": SPOTIFY_MARKET},
+        timeout=10,
+    )
+    if album_response.status_code == 401:
+        _spotify_token["value"] = None
+    album_response.raise_for_status()
+    album = album_response.json()
+    if not isinstance(album, dict):
+        raise ValueError("Spotify returned invalid album details")
+
+    endpoint = f"https://api.spotify.com/v1/albums/{album_id}/tracks"
+    tracks = []
+    total_runtime_ms = 0
+    offset = 0
+    total = None
+    while total is None or offset < total:
+        response = requests.get(
+            endpoint,
+            headers=headers,
+            params={"limit": 50, "market": SPOTIFY_MARKET, "offset": offset},
+            timeout=10,
+        )
+        if response.status_code == 401:
+            _spotify_token["value"] = None
+        response.raise_for_status()
+
+        page = response.json()
+        if not isinstance(page, dict) or not isinstance(page.get("items"), list):
+            raise ValueError("Spotify returned an invalid track list")
+        page_total = page.get("total")
+        if (
+            not isinstance(page_total, int)
+            or isinstance(page_total, bool)
+            or page_total < 0
+        ):
+            raise ValueError("Spotify returned an invalid track count")
+        total = page_total
+
+        for track in page["items"]:
+            if not isinstance(track, dict):
+                raise ValueError("Spotify returned an invalid track")
+            name = track.get("name")
+            track_number = track.get("track_number")
+            disc_number = track.get("disc_number")
+            duration_ms = track.get("duration_ms")
+            if (
+                not isinstance(name, str)
+                or not name.strip()
+                or not isinstance(track_number, int)
+                or isinstance(track_number, bool)
+                or not isinstance(disc_number, int)
+                or isinstance(disc_number, bool)
+                or disc_number < 1
+                or not isinstance(duration_ms, int)
+                or isinstance(duration_ms, bool)
+                or duration_ms < 0
+            ):
+                raise ValueError("Spotify returned incomplete track details")
+            total_runtime_ms += duration_ms
+            tracks.append({
+                "track_number": track_number,
+                "disc_number": disc_number,
+                "name": name,
+                "duration_ms": duration_ms,
+            })
+
+        offset += len(page["items"])
+        if offset < total and not page["items"]:
+            raise ValueError("Spotify returned an incomplete track list")
+
+    return {
+        "album_type": album.get("album_type") or "",
+        "release_date": album.get("release_date") or "",
+        "release_date_precision": album.get("release_date_precision") or "",
+        "total_tracks": total,
+        "total_runtime_ms": total_runtime_ms,
+        "tracks": tracks,
+    }
 
 
 # Validation helpers
@@ -345,13 +439,16 @@ class Server(BaseHTTPRequestHandler):
     def serve_static_file(self, path):
         relative_path = path.lstrip("/")
         file_path = (BASE_DIR / relative_path).resolve()
-        images_dir = (BASE_DIR / "Images").resolve()
+        static_dirs = (
+            (BASE_DIR / "Images").resolve(),
+            (BASE_DIR / "assets").resolve(),
+        )
 
-        if not file_path.is_relative_to(images_dir):
+        if not any(file_path.is_relative_to(directory) for directory in static_dirs):
             self.send_error(403, "Forbidden")
             return
         if not file_path.is_file():
-            self.send_error(404, "Image not found")
+            self.send_error(404, "Static file not found")
             return
 
         content_type = (
@@ -733,8 +830,8 @@ class Server(BaseHTTPRequestHandler):
         request_path = urlsplit(self.path)
         path = request_path.path
 
-        # Images are public and don't need a session lookup.
-        if path.startswith("/Images/"):
+        # Static assets are public and don't need a session lookup.
+        if path.startswith(("/Images/", "/assets/")):
             self.serve_static_file(path)
             return
 
@@ -757,6 +854,8 @@ class Server(BaseHTTPRequestHandler):
                 self.get_profile(user)
             elif path == "/api/albums":
                 self.search_albums(params)
+            elif path == "/api/albums/summary":
+                self.album_summary(params)
             elif path == "/api/reviews":
                 self.list_reviews(params, user)
             elif path == "/api/account":
@@ -842,7 +941,15 @@ class Server(BaseHTTPRequestHandler):
             self.send_json(400, {"error": "Search query is too long"})
             return
         try:
-            albums = search_spotify_albums(query)
+            limit = int(params.get("limit", ["9"])[0])
+        except (TypeError, ValueError):
+            self.send_json(400, {"error": "Limit must be between 1 and 10"})
+            return
+        if not 1 <= limit <= 10:
+            self.send_json(400, {"error": "Limit must be between 1 and 10"})
+            return
+        try:
+            albums = search_spotify_albums(query, limit=limit)
         except (requests.RequestException, RuntimeError, KeyError, ValueError) as error:
             # Print the real reason in the server terminal (never sent to the browser).
             detail = ""
@@ -853,6 +960,23 @@ class Server(BaseHTTPRequestHandler):
             self.send_json(502, {"error": "Spotify search is unavailable"})
             return
         self.send_json(200, {"albums": albums})
+
+    def album_summary(self, params):
+        album_id = params.get("id", [""])[0]
+        if not SPOTIFY_ID_RE.fullmatch(album_id):
+            self.send_json(400, {"error": "Valid Spotify album ID is required"})
+            return
+        try:
+            album = spotify_album_summary(album_id)
+        except (requests.RequestException, RuntimeError, KeyError, ValueError) as error:
+            detail = ""
+            response = getattr(error, "response", None)
+            if response is not None:
+                detail = f" | HTTP {response.status_code}: {response.text[:300]}"
+            self.log_error("Spotify album summary failed: %s%s", error, detail)
+            self.send_json(502, {"error": "Spotify album summary is unavailable"})
+            return
+        self.send_json(200, album)
 
     # ---------- POST ----------
 

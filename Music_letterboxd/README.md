@@ -46,13 +46,32 @@ Open [http://127.0.0.1:8080](http://127.0.0.1:8080) in a browser. Keep the serve
 3. Confirm that album covers, titles, artists, release years, and Spotify links appear.
 4. Log out and confirm the next login starts with an empty search page.
 
+## Automated tests
+
+From `Music_letterboxd`, run the isolated Spotify tests with:
+
+```powershell
+py -m unittest -v test_spotify.py
+```
+
+The browser tests cover account, profile, review, and page flows:
+
+```powershell
+py test_selenium.py
+```
+
+Selenium tests require Chrome or Edge and a test database configured in `.env`.
+
 ## Project behavior
 
 - The original login and account creation page is preserved.
 - Successful login or registration opens the album search page.
-- Signed-in users can open their profile from the Home profile card, edit their bio and four favorite albums on a separate page, and view/edit their saved reviews.
+- Signed-in users can open their profile from the Home profile card, edit their bio and four favorite albums on a separate page, browse their logged albums and liked albums, and view/edit their saved reviews.
 - Logout returns to the login page.
 - Searches return up to nine Spotify albums.
+- Reviews support half-star ratings; album pages show the average and a compact half-star distribution.
+- Album pages show Spotify format, total runtime, track count, and the full track list instead of genre tags.
+- Search, album, and profile pages use the shared review editor in `assets/review-editor.js` and `assets/review-editor.css`.
 - Spotify credentials stay on the server.
 - Local `.env`, database, and Python cache files are excluded from Git.
 - The server creates the `profiles` and `favorite_albums` tables in Supabase at startup if they do not already exist. Existing accounts and reviews are stored in the shared Supabase database.
