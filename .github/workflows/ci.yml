@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # A throwaway Postgres, so tests never touch your Supabase database.
+    # server.py creates all of its own tables on startup.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: testdb
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/testdb
+      SPOTIFY_CLIENT_ID: dummy
+      SPOTIFY_CLIENT_SECRET: dummy
+
+    defaults:
+      run:
+        working-directory: Music_letterboxd
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        working-directory: .
+        run: pip install -r requirements.txt selenium
+
+      - name: Syntax check
+        run: python -m compileall -q .
+
+      - name: Unit tests (Spotify helpers, mocked)
+        run: python -m unittest test_spotify -v
+
+      - name: Browser tests (Selenium, headless Chrome)
+        run: python test_selenium.py
+
+      - name: Keep the server log if something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-log
+          path: Music_letterboxd/server_test.log
+          if-no-files-found: ignore
