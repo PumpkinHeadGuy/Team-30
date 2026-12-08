@@ -388,7 +388,7 @@ class AlbumlyUITests(unittest.TestCase):
             card = self.css("#likesGrid .catalog-card")
             label = card.get_attribute("aria-label")
             card.click()
-        return label
+            return label
 
         label = self.retry_stale(open_liked_card)
         self.assertIn(liked["album_name"], label)
