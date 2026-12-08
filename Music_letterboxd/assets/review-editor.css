@@ -1,0 +1,295 @@
+#review-editor-root .review-editor-backdrop[hidden] {
+    display: none;
+}
+
+#review-editor-root .review-editor-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, .55);
+}
+
+#review-editor-root .review-editor-dialog {
+    width: min(900px, 100%);
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--text);
+    font-family: inherit;
+}
+
+#review-editor-root .review-editor-header,
+#review-editor-root .review-editor-footer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 24px;
+}
+
+#review-editor-root .review-editor-header {
+    position: static;
+    top: auto;
+    z-index: auto;
+    height: auto;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+}
+
+#review-editor-root .review-editor-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+#review-editor-root .review-editor-close {
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 28px;
+    cursor: pointer;
+}
+
+#review-editor-root .review-editor-close:hover {
+    color: var(--text);
+}
+
+#review-editor-root .review-editor-content {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 32px;
+    padding: 32px;
+}
+
+#review-editor-root .review-editor-cover {
+    width: 180px;
+    height: 180px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #121923;
+}
+
+#review-editor-root .review-editor-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#review-editor-root .review-editor-cover img[hidden],
+#review-editor-root .review-editor-cover-placeholder[hidden] {
+    display: none;
+}
+
+#review-editor-root .review-editor-cover-placeholder {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    color: var(--muted);
+    font-size: 56px;
+}
+
+#review-editor-root .review-editor-details {
+    display: grid;
+    min-width: 0;
+    gap: 12px;
+}
+
+#review-editor-root .review-editor-details h3 {
+    margin: 0;
+    font-size: 26px;
+    overflow-wrap: anywhere;
+}
+
+#review-editor-root .review-editor-details > p {
+    margin: 0;
+    color: var(--muted);
+}
+
+#review-editor-root .review-editor-details label {
+    display: block;
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+#review-editor-root .review-editor-dialog input[type="date"],
+#review-editor-root .review-editor-dialog textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #121923;
+    color: var(--text);
+    color-scheme: dark;
+    font: inherit;
+}
+
+#review-editor-root .review-editor-dialog input[type="date"] {
+    accent-color: var(--accent);
+}
+
+#review-editor-root .review-editor-dialog textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+#review-editor-root .review-editor-dialog input:focus,
+#review-editor-root .review-editor-dialog textarea:focus {
+    border-color: var(--accent);
+    outline: 2px solid #36d6ae33;
+}
+
+#review-editor-root .review-editor-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+#review-editor-root .review-editor-rating > span,
+#review-editor-root .review-editor-like > span {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-weight: 700;
+}
+
+#review-editor-root .review-editor-stars {
+    position: relative;
+    display: flex;
+    gap: 2px;
+}
+
+#review-editor-root .review-editor-stars button,
+#review-editor-root .review-editor-heart {
+    border: 0;
+    background: none;
+    color: #536176;
+    font-size: 38px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#review-editor-root .review-editor-stars button:not(.review-editor-clear-rating) {
+    background-image: linear-gradient(
+        90deg,
+        var(--accent) var(--star-fill, 0%),
+        #536176 var(--star-fill, 0%)
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+#review-editor-root .review-editor-stars .review-editor-clear-rating {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 8px);
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    transform: translateY(-50%);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: #263244;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1;
+}
+
+#review-editor-root .review-editor-clear-rating[hidden] {
+    display: none;
+}
+
+#review-editor-root .review-editor-clear-rating:hover {
+    border-color: var(--accent);
+    background: #38465c;
+    color: var(--text);
+}
+
+#review-editor-root .review-editor-heart[aria-pressed="true"] {
+    color: var(--accent);
+}
+
+#review-editor-root .review-editor-footer {
+    justify-content: flex-end;
+    border-top: 1px solid var(--border);
+    background: #121923;
+}
+
+#review-editor-root .review-editor-status {
+    align-self: center;
+    margin: 0 auto 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+#review-editor-root .review-editor-cancel,
+#review-editor-root .review-editor-save {
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#review-editor-root .review-editor-cancel {
+    background: #263244;
+    color: var(--text);
+}
+
+#review-editor-root .review-editor-cancel:hover {
+    background: #38465c;
+}
+
+#review-editor-root .review-editor-save {
+    background: var(--accent);
+    color: #10151d;
+}
+
+#review-editor-root .review-editor-save:hover {
+    background: #5de5c2;
+}
+
+#review-editor-root button:disabled {
+    cursor: wait;
+    opacity: .7;
+}
+
+#review-editor-root button {
+    font: inherit;
+}
+
+@media (max-width: 600px) {
+    #review-editor-root .review-editor-content {
+        grid-template-columns: 80px minmax(0, 1fr);
+        gap: 16px;
+        padding: 20px 16px;
+    }
+
+    #review-editor-root .review-editor-cover {
+        width: 80px;
+        height: 80px;
+    }
+
+    #review-editor-root .review-editor-details h3 {
+        font-size: 20px;
+    }
+
+    #review-editor-root .review-editor-stars button,
+    #review-editor-root .review-editor-heart {
+        font-size: 30px;
+    }
+
+    #review-editor-root .review-editor-footer {
+        flex-wrap: wrap;
+        padding: 14px 16px;
+    }
+}

@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Team 30 - Album</title>
+    <link rel="stylesheet" href="/assets/review-editor.css">
+    <link rel="stylesheet" href="/assets/account-nav.css">
+    <script src="/assets/account-nav.js" defer></script>
 
     <style>
         * {
@@ -179,12 +182,10 @@
 
         .sidebar a {
             display: block;
-            padding: 13px;
+            padding: 12px;
             margin-bottom: 5px;
-            border-radius: 8px;
+            border-radius: 7px;
             color: var(--muted);
-            font-size: 14px;
-            transition: background 0.2s, color 0.2s;
         }
 
         .sidebar a:hover,
@@ -197,7 +198,89 @@
             color: #8094b0;
             font-size: 11px;
             letter-spacing: 1.5px;
-            margin: 30px 12px 12px;
+            margin: 28px 12px 10px;
+        }
+
+        .logout {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 9px 13px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #263244;
+            color: white;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .logout:hover {
+            background: #38465c;
+        }
+
+        @media (max-width: 1100px) {
+            .layout {
+                grid-template-columns: 170px minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            header {
+                height: auto;
+                flex-wrap: wrap;
+                gap: 12px;
+                padding: 12px;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+
+            .search-container {
+                order: 3;
+                flex-basis: 100%;
+                max-width: none;
+            }
+
+            .layout {
+                display: block;
+                padding: 17px;
+            }
+
+            .sidebar {
+                display: flex;
+                gap: 5px;
+                overflow-x: auto;
+                margin-bottom: 24px;
+            }
+
+            .sidebar a {
+                white-space: nowrap;
+            }
+
+            .sidebar h4 {
+                display: none;
+            }
+
+            .logout {
+                flex: 0 0 auto;
+                margin-top: 0;
+                white-space: nowrap;
+            }
+
+            .album-container {
+                padding: 16px;
+            }
+
+            .album-top {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 20px;
+                padding: 16px;
+            }
+
+            .album-artwork {
+                max-width: 220px;
+                margin: auto;
+            }
         }
 
         main {
@@ -212,12 +295,6 @@
         h2 {
             font-size: 21px;
             margin: 0;
-        }
-
-        .subtitle {
-            color: var(--muted);
-            margin: 0 0 30px;
-            font-size: 14px;
         }
 
         /* Album Display Card and Styles */
@@ -337,28 +414,6 @@
             color: var(--purple);
         }
 
-        .genre-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin: 18px 0;
-        }
-
-        .genre-tag {
-            padding: 6px 12px;
-            background: #263244;
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            color: var(--purple);
-            font-size: 12px;
-            transition: background 0.2s;
-        }
-
-        .genre-tag:hover {
-            background: #354357;
-            color: white;
-        }
-
         /* Album Ratings and Breakdown Histogram */
         .album-average {
             display: flex;
@@ -401,33 +456,40 @@
         }
 
         .rating-breakdown {
-            max-width: 330px;
+            max-width: 360px;
             margin-bottom: 25px;
         }
 
-        .rating-row {
+        .rating-histogram {
             display: grid;
-            grid-template-columns: 35px 1fr 20px;
-            align-items: center;
-            gap: 10px;
-            margin: 8px 0;
-            color: var(--muted);
-            font-size: 12px;
+            height: 66px;
+            grid-template-columns: repeat(10, minmax(0, 1fr));
+            align-items: end;
+            gap: 4px;
+            border-bottom: 1px solid var(--border);
         }
 
-        .rating-bar {
-            height: 7px;
-            background: var(--border);
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        .rating-bar div {
+        .rating-bin {
+            display: flex;
             height: 100%;
-            width: 0%;
+            align-items: flex-end;
+            background: linear-gradient(to top, var(--border) 0 2px, transparent 2px);
+        }
+
+        .rating-bin-bar {
+            width: 100%;
+            min-height: 0;
             background: var(--accent);
-            border-radius: 10px;
-            transition: width 0.3s;
+            border-radius: 3px 3px 0 0;
+            transition: height 0.3s;
+        }
+
+        .rating-axis {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 11px;
         }
 
         /* Action Buttons */
@@ -472,6 +534,28 @@
             background: #c4b5fd;
         }
 
+        .favourite-button.favourited {
+            border-color: var(--purple);
+            background: #263244;
+            color: #c4b5fd;
+        }
+
+        .favourite-button.favourited:hover {
+            background: #38465c;
+        }
+
+        .favourite-button:disabled {
+            cursor: wait;
+            opacity: 0.75;
+            transform: none;
+        }
+
+        .favourite-status {
+            align-self: center;
+            color: #ff9a9a;
+            font-size: 12px;
+        }
+
         .spotify-button:hover {
             background: #40d878;
         }
@@ -507,6 +591,82 @@
             line-height: 1.7;
         }
 
+        .about-facts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .about-fact {
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #121923;
+        }
+
+        .about-fact-label,
+        .about-fact-value {
+            display: block;
+        }
+
+        .about-fact-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+        }
+
+        .about-fact-value {
+            margin-top: 6px;
+            overflow-wrap: anywhere;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .about-album .about-status,
+        .about-facts .about-status {
+            grid-column: 1 / -1;
+            margin: 0;
+        }
+
+        .about-tracklist-heading {
+            margin: 24px 0 10px;
+            font-size: 16px;
+        }
+
+        .about-track-list {
+            margin: 0;
+            padding: 0;
+            border-top: 1px solid var(--border);
+            list-style: none;
+        }
+
+        .about-track {
+            display: grid;
+            grid-template-columns: 28px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .about-track-number,
+        .about-track-duration {
+            color: var(--muted);
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .about-track-title {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            color: var(--text);
+            font-size: 14px;
+        }
+
         /* Reviews Section */
         .reviews {
             position: relative;
@@ -534,8 +694,7 @@
             font-size: 13px;
         }
 
-        .write-review-button,
-        .submit-review-button {
+        .write-review-button {
             padding: 12px 20px;
             border: 0;
             border-radius: 8px;
@@ -546,76 +705,62 @@
             transition: background 0.2s;
         }
 
-        .write-review-button:hover,
-        .submit-review-button:hover {
+        .write-review-button:hover {
             background: #70e6c7;
         }
 
-        .review {
-            padding: 22px;
-            margin: 14px 0;
-            background: #121923;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            overflow-wrap: anywhere;
-            transition: border-color 0.2s;
+        .review-entry {
+            display: block;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--border);
         }
 
-        .review:hover {
-            border-color: #536174;
-        }
-
-        .review-header {
+        .review-entry-content { min-width: 0; }
+        .review-entry-author {
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin-bottom: 15px;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: var(--muted);
+            font-size: 12px;
         }
-
-        .review-avatar {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            width: 42px;
-            height: 42px;
+        .review-entry-avatar {
+            display: grid;
+            width: 28px;
+            height: 28px;
+            flex: 0 0 28px;
+            place-items: center;
             border-radius: 50%;
             background: linear-gradient(135deg, var(--purple), #347ca5);
             color: white;
-            font-size: 17px;
+            font-size: 12px;
             font-weight: 800;
-            box-shadow: 0 4px 12px rgba(167, 139, 250, 0.25);
         }
-
-        .review-user-info {
-            flex: 1;
+        .review-entry-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            color: var(--muted);
+            font-size: 12px;
         }
-
-        .review-user-info h3 {
-            margin: 0 0 5px;
-            color: var(--text);
-            font-size: 14px;
+        .review-entry-rating {
+            color: #58ce68;
+            font-size: 16px;
+            letter-spacing: 1px;
         }
-
-        .review-rating {
-            color: var(--accent);
-            font-size: 14px;
-            letter-spacing: 2px;
+        .review-entry-like {
+            color: #ff9a4d;
+            font-size: 16px;
         }
-
-        .review p {
-            margin: 12px 0;
-            color: #c1ccdc;
-            font-size: 14px;
-            line-height: 1.8;
+        .review-entry-text {
+            margin: 10px 0 0;
+            color: #b7c5d9;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 15px;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
         }
-
-        .review-date {
-            margin-top: 14px;
-            color: #8094b0;
-            font-size: 11px;
-        }
-
         #noReviews {
             padding: 35px 15px;
             background: #121923;
@@ -626,179 +771,6 @@
             text-align: center;
         }
 
-        .review-account {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 9px;
-        }
-
-        .review-account span {
-            font-size: 14px;
-            font-weight: 650;
-        }
-
-        /* Enhanced Review Popup & Animation */
-        @keyframes modalFadeIn {
-            from {
-                opacity: 0;
-                transform: scale(0.95) translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
-        }
-
-        .review-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 1000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            background: #000c;
-            backdrop-filter: blur(5px);
-            transition: backdrop-filter 0.3s ease, background 0.3s ease;
-        }
-
-        .review-backdrop[hidden] {
-            display: none;
-        }
-
-        .review-backdrop:not([hidden]) .review-modal {
-            animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        .review-modal {
-            width: 100%;
-            max-width: 520px;
-            max-height: 90vh;
-            overflow-y: auto;
-            background: var(--panel);
-            border: 1px solid #354357;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px #0009;
-        }
-
-        .review-modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 23px 26px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .review-modal-header h2 {
-            color: var(--text);
-            font-size: 21px;
-        }
-
-        .close-button {
-            border: 0;
-            background: none;
-            color: var(--muted);
-            font-size: 28px;
-            cursor: pointer;
-        }
-
-        .close-button:hover {
-            color: white;
-        }
-
-        .review-form {
-            padding: 26px;
-        }
-
-        .form-group {
-            margin-bottom: 24px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 10px;
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .form-group input,
-        .form-group textarea {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            background: var(--bg);
-            color: var(--text);
-            outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-
-        .form-group textarea {
-            min-height: 145px;
-            resize: vertical;
-        }
-
-        .form-group input:focus,
-        .form-group textarea:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(54, 214, 174, 0.15);
-        }
-
-        /* Star Rating Selection */
-        .star-rating {
-            display: flex;
-            gap: 9px;
-        }
-
-        .star-rating button {
-            padding: 0;
-            border: none;
-            background: none;
-            color: #536174;
-            font-size: 39px;
-            cursor: pointer;
-            transition: color 0.15s, transform 0.15s;
-        }
-
-        .star-rating button:hover {
-            transform: scale(1.15);
-        }
-
-        .star-rating button.selected {
-            color: var(--accent);
-        }
-
-        .rating-hint {
-            margin-top: 9px;
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .review-form-footer {
-            display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border);
-        }
-
-        .cancel-button {
-            padding: 12px 20px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: #263244;
-            color: var(--text);
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .cancel-button:hover {
-            background: #38465c;
-        }
     </style>
 </head>
 <body>
@@ -817,38 +789,28 @@
             <div class="search-results-dropdown" id="searchResultsDropdown" hidden></div>
         </div>
 
-        <a class="settings-link" href="/Settings_page.html">⚙ Settings</a>
-        <div class="username">{{username}}</div>
+        <div class="header-actions">
+            <a class="account-link" href="/profile" aria-label="Open profile for {{username}}">
+                <span class="account-avatar" data-username="{{username}}" aria-hidden="true"></span>
+                <span class="account-name">{{username}}</span>
+            </a>
+            <a class="settings-link" href="/Settings_page.html">⚙ Settings</a>
+        </div>
     </header>
 
     <div class="layout">
 
-        <!-- Sidebar Menu -->
         <nav class="sidebar">
             <a href="/home">⌂ &nbsp; Home</a>
-            <a href="/Search_page.html">⌕ &nbsp; Search Albums</a>
-            <a href="/Settings_page.html">⚙ &nbsp; Settings</a>
             <a href="/discover">◎ &nbsp; Discover</a>
-            <a href="/home#albums">♫ &nbsp; Albums</a>
-            <a class="active" href="#reviews">▤ &nbsp; Reviews</a>
-            <a href="/home#lists">☷ &nbsp; Lists</a>
-
             <h4>YOUR LIBRARY</h4>
-
-            <a href="/home#liked">♡ &nbsp; Liked Albums</a>
-            <a href="#reviews">▧ &nbsp; Your Reviews</a>
-            <a href="/home#watchlist">♧ &nbsp; Watchlist</a>
+            <a href="/profile?view=likes">♡ &nbsp; Liked Albums</a>
+            <a href="/profile?view=reviews">▧ &nbsp; Your Reviews</a>
+            <button class="logout" id="logoutButton" type="button">Log out</button>
         </nav>
 
         <!-- Main Content Area -->
         <main>
-
-            <h1>Album Reviews</h1>
-
-            <p class="subtitle">
-                Discover albums. Rate albums. Share your taste.
-            </p>
-
             <!-- Album data -->
             <section class="album-container">
 
@@ -875,10 +837,6 @@
                             <span id="albumReleaseDate">Unknown</span>
                         </p>
 
-                        <div class="genre-tags" id="albumGenre">
-                            <span class="genre-tag">Genre unavailable</span>
-                        </div>
-
                         <!-- Average Score and Rating Stars -->
                         <div class="album-average">
 
@@ -896,49 +854,12 @@
 
                         </div>
 
-                        <!-- 1-5 Star Rating Breakdown -->
                         <div class="rating-breakdown">
-
-                            <div class="rating-row">
+                            <div class="rating-histogram" id="ratingHistogram" role="img"></div>
+                            <div class="rating-axis" aria-hidden="true">
+                                <span>½ ★</span>
                                 <span>5 ★</span>
-                                <div class="rating-bar">
-                                    <div id="bar5"></div>
-                                </div>
-                                <span id="count5">0</span>
                             </div>
-
-                            <div class="rating-row">
-                                <span>4 ★</span>
-                                <div class="rating-bar">
-                                    <div id="bar4"></div>
-                                </div>
-                                <span id="count4">0</span>
-                            </div>
-
-                            <div class="rating-row">
-                                <span>3 ★</span>
-                                <div class="rating-bar">
-                                    <div id="bar3"></div>
-                                </div>
-                                <span id="count3">0</span>
-                            </div>
-
-                            <div class="rating-row">
-                                <span>2 ★</span>
-                                <div class="rating-bar">
-                                    <div id="bar2"></div>
-                                </div>
-                                <span id="count2">0</span>
-                            </div>
-
-                            <div class="rating-row">
-                                <span>1 ★</span>
-                                <div class="rating-bar">
-                                    <div id="bar1"></div>
-                                </div>
-                                <span id="count1">0</span>
-                            </div>
-
                         </div>
 
                         <!-- Album Buttons -->
@@ -948,9 +869,17 @@
                                 type="button"
                                 class="favourite-button"
                                 id="favouriteButton"
+                                aria-pressed="false"
+                                disabled
                             >
-                                ♡ Add to Favourites
+                                ♡ Like this album
                             </button>
+                            <span
+                                class="favourite-status"
+                                id="favouriteStatus"
+                                role="status"
+                                aria-live="polite"
+                            ></span>
 
                             <a
                                 href="#"
@@ -968,7 +897,7 @@
 
                 </div>
 
-                <!-- Album Description Text Block -->
+                <!-- Spotify Album Details -->
                 <div class="about-album">
 
                     <div class="about-heading">
@@ -980,7 +909,14 @@
                         <span class="about-icon">♫</span>
                     </div>
 
-                    <p id="albumDescription"></p>
+                    <div class="about-facts" id="albumFacts" aria-live="polite">
+                        <p class="about-status">Select an album to see its Spotify details.</p>
+                    </div>
+
+                    <h4 class="about-tracklist-heading">Track list</h4>
+                    <div id="albumTracklist" aria-live="polite">
+                        <p class="about-status">Select an album to see its tracks.</p>
+                    </div>
 
                 </div>
 
@@ -1020,122 +956,58 @@
 
     </div>
 
-    <!-- Review Popup Form -->
-    <div class="review-backdrop" id="reviewBackdrop" hidden>
-
-        <section class="review-modal">
-
-            <header class="review-modal-header">
-                <h2>Write a Review</h2>
-
-                <button
-                    type="button"
-                    class="close-button"
-                    id="closeReviewButton"
-                    aria-label="Close review form"
-                >&times;</button>
-            </header>
-
-            <form class="review-form" id="reviewForm">
-
-                <div class="form-group">
-
-                    <label>Your account</label>
-
-                    <div class="review-account">
-                        <div class="review-avatar">
-                            {{username}}
-                        </div>
-
-                        <span>{{username}}</span>
-                    </div>
-
-                    <input
-                        type="hidden"
-                        id="reviewUsername"
-                        value="{{username}}"
-                    >
-
-                </div>
-
-                <div class="form-group">
-
-                    <label>Your Rating</label>
-
-                    <div class="star-rating" id="starRating">
-                        <button type="button" data-rating="1" aria-label="1 star">★</button>
-                        <button type="button" data-rating="2" aria-label="2 stars">★</button>
-                        <button type="button" data-rating="3" aria-label="3 stars">★</button>
-                        <button type="button" data-rating="4" aria-label="4 stars">★</button>
-                        <button type="button" data-rating="5" aria-label="5 stars">★</button>
-                    </div>
-
-                    <div class="rating-hint" id="ratingHint">
-                        Select a rating from 1 to 5 stars.
-                    </div>
-
-                </div>
-
-                <div class="form-group">
-
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                        <label for="reviewText" style="margin-bottom: 0;">Your Review</label>
-                        <span id="charCount" style="color: var(--muted); font-size: 11px;">0 / 5000</span>
-                    </div>
-
-                    <textarea
-                        id="reviewText"
-                        maxlength="5000"
-                        placeholder="What did you think of this album?"
-                        required
-                    ></textarea>
-
-                </div>
-
-                <footer class="review-form-footer">
-
-                    <button
-                        type="button"
-                        class="cancel-button"
-                        id="cancelReviewButton"
-                    >
-                        Cancel
-                    </button>
-
-                    <button type="submit" class="submit-review-button">
-                        Submit Review
-                    </button>
-
-                </footer>
-
-            </form>
-
-        </section>
-
-    </div>
+    <div id="review-editor-root"></div>
 
     <!-- Application Script -->
+    <script src="/assets/review-editor.js"></script>
     <script>
     const searchInput = document.getElementById("search");
     const searchDropdown = document.getElementById("searchResultsDropdown");
     const reviewList = document.getElementById("reviewList");
-    const reviewForm = document.getElementById("reviewForm");
-    const backdrop = document.getElementById("reviewBackdrop");
     const openButton = document.getElementById("openReviewButton");
-    const closeButton = document.getElementById("closeReviewButton");
-    const cancelButton = document.getElementById("cancelReviewButton");
-    const starButtons = document.querySelectorAll("#starRating button");
-    const ratingHint = document.getElementById("ratingHint");
-    const starContainer = document.getElementById("starRating");
-    const reviewText = document.getElementById("reviewText");
-    const charCount = document.getElementById("charCount");
+    const favouriteButton = document.getElementById("favouriteButton");
+    const favouriteStatus = document.getElementById("favouriteStatus");
 
     let searchController = null;
     let searchTimeout = null;
-    let selectedRating = 0;
+    let currentAlbum = null;
+    let currentUserReview = null;
+    const reviewEditor = window.createReviewEditor({
+        onSaved: async ({ album }) => {
+            await Promise.all([
+                loadAlbumReviews(album.id),
+                loadAlbumLikeState(album)
+            ]);
+        }
+    });
+
+    function formatSpotifyReleaseDate(value, precision) {
+        if (!value || precision === "year") {
+            return value || "";
+        }
+
+        const dateValue = precision === "month" ? `${value}-01` : value;
+        const date = new Date(`${dateValue}T00:00:00`);
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
+
+        const options = { year: "numeric" };
+        if (precision === "month") {
+            options.month = "long";
+        } else if (precision === "day") {
+            options.month = "long";
+            options.day = "numeric";
+        } else {
+            return value;
+        }
+        return date.toLocaleDateString(undefined, options);
+    }
 
     // Displays album details and will load reviews from  server
     function displayAlbum(album) {
+        currentAlbum = album;
+        currentUserReview = null;
         document.getElementById("albumTitle").textContent =
             album.title || "Unknown album";
 
@@ -1143,19 +1015,12 @@
             album.artist || "Unknown artist";
 
         document.getElementById("albumReleaseDate").textContent =
-            album.release_year || "Unknown";
+            formatSpotifyReleaseDate(
+                album.release_date,
+                album.release_date_precision
+            ) || album.release_year || "Unknown";
 
-        document.getElementById("albumDescription").textContent =
-            album.description || "";
-
-        const genreContainer = document.getElementById("albumGenre");
-        genreContainer.replaceChildren();
-
-        const genre = document.createElement("span");
-        genre.className = "genre-tag";
-        genre.textContent = "Genre unavailable";
-
-        genreContainer.appendChild(genre);
+        loadSpotifyAlbumSummary(album.id);
 
         const cover = document.getElementById("albumImage");
         const coverUrl = album.album_cover_url ||
@@ -1183,11 +1048,276 @@
 
         // Gets saved reviews from the backend matching album ID
         loadAlbumReviews(album.id);
+        loadAlbumLikeState(album);
+    }
 
-        document.querySelector(".album-container").scrollIntoView({
-            behavior: "smooth",
-            block: "start"
+    function renderFavouriteButton(liked) {
+        favouriteButton.classList.toggle("favourited", liked);
+        favouriteButton.setAttribute("aria-pressed", String(liked));
+        favouriteButton.textContent = liked
+            ? "♥ Liked"
+            : "♡ Like this album";
+    }
+
+    async function loadAlbumLikeState(album) {
+        favouriteButton.disabled = true;
+        favouriteStatus.textContent = "";
+        let stateLoaded = false;
+
+        try {
+            const response = await fetch("/api/reviews?mine=1", {
+                headers: { "Accept": "application/json" }
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || `Could not load your likes (${response.status}).`);
+            }
+            if (!Array.isArray(data.reviews)) {
+                throw new Error("The server returned an invalid likes response.");
+            }
+            if (currentAlbum?.id !== album.id) {
+                return;
+            }
+
+            const savedReview = data.reviews.find(review => review.spotify_id === album.id);
+            currentUserReview = savedReview || null;
+            renderFavouriteButton(Boolean(savedReview?.liked));
+            stateLoaded = true;
+        } catch (error) {
+            if (currentAlbum?.id !== album.id) {
+                return;
+            }
+            console.error("Could not load the saved album like:", error);
+            favouriteStatus.textContent = error.message || "Could not load your saved like.";
+        } finally {
+            if (currentAlbum?.id === album.id && stateLoaded) {
+                favouriteButton.disabled = false;
+            }
+        }
+    }
+
+    async function toggleAlbumLike() {
+        const album = currentAlbum;
+        if (!album?.id || favouriteButton.disabled) {
+            return;
+        }
+
+        const liked = favouriteButton.getAttribute("aria-pressed") !== "true";
+        const releaseYear = String(
+            album.release_year ||
+            (typeof album.release_date === "string"
+                ? album.release_date.slice(0, 4)
+                : "")
+        );
+        favouriteButton.disabled = true;
+        favouriteStatus.textContent = "";
+
+        try {
+            const response = await fetch("/api/reviews", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    spotify_album_id: album.id,
+                    album_name: album.title || "Unknown album",
+                    artist_name: album.artist || "",
+                    release_year: releaseYear,
+                    cover_url: album.album_cover_url || null,
+                    liked
+                })
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || `Could not save your like (${response.status}).`);
+            }
+            if (currentAlbum?.id !== album.id) {
+                return;
+            }
+
+            renderFavouriteButton(liked);
+            currentUserReview = {
+                ...(currentUserReview || {
+                    spotify_id: album.id,
+                    title: album.title || "Unknown album",
+                    artist: album.artist || "",
+                    release_year: releaseYear,
+                    album_cover_url: album.album_cover_url || null,
+                    rating: 0,
+                    review: "",
+                    listened_at: null
+                }),
+                liked
+            };
+            await loadAlbumReviews(album.id);
+        } catch (error) {
+            if (currentAlbum?.id !== album.id) {
+                return;
+            }
+            console.error("Could not save the album like:", error);
+            favouriteStatus.textContent = error.message || "Could not save your like.";
+        } finally {
+            if (currentAlbum?.id === album.id) {
+                favouriteButton.disabled = false;
+            }
+        }
+    }
+
+    function showAlbumSummaryStatus(message) {
+        const status = document.createElement("p");
+        status.className = "about-status";
+        status.textContent = message;
+        document.getElementById("albumFacts").replaceChildren(status);
+    }
+
+    function showAlbumTracklistStatus(message) {
+        const status = document.createElement("p");
+        status.className = "about-status";
+        status.textContent = message;
+        document.getElementById("albumTracklist").replaceChildren(status);
+    }
+
+    function formatTrackDuration(durationMs) {
+        const totalSeconds = Math.floor(durationMs / 1000);
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = String(totalSeconds % 60).padStart(2, "0");
+        const hours = Math.floor(minutes / 60);
+        return hours
+            ? `${hours}:${String(minutes % 60).padStart(2, "0")}:${seconds}`
+            : `${minutes}:${seconds}`;
+    }
+
+    function renderSpotifyAlbumSummary(data) {
+        const facts = [];
+        if (typeof data.album_type === "string" && data.album_type) {
+            facts.push([
+                "Format",
+                data.album_type.charAt(0).toUpperCase() + data.album_type.slice(1)
+            ]);
+        }
+        if (Number.isInteger(data.total_runtime_ms) && data.total_runtime_ms > 0) {
+            facts.push(["Runtime", formatTrackDuration(data.total_runtime_ms)]);
+        }
+        if (Number.isInteger(data.total_tracks) && data.total_tracks > 0) {
+            facts.push([
+                "Tracks",
+                `${data.total_tracks} song${data.total_tracks === 1 ? "" : "s"}`
+            ]);
+        }
+
+        if (typeof data.release_date === "string" && data.release_date) {
+            const releaseDate = formatSpotifyReleaseDate(
+                data.release_date,
+                data.release_date_precision
+            );
+            document.getElementById("albumReleaseDate").textContent = releaseDate;
+            currentAlbum.release_date = data.release_date;
+            currentAlbum.release_date_precision = data.release_date_precision;
+            sessionStorage.setItem("selectedAlbum", JSON.stringify(currentAlbum));
+        }
+
+        if (facts.length === 0) {
+            showAlbumSummaryStatus("Spotify has no additional details for this album.");
+        } else {
+            const fragment = document.createDocumentFragment();
+            facts.forEach(([labelText, valueText]) => {
+                const fact = document.createElement("div");
+                fact.className = "about-fact";
+
+                const label = document.createElement("span");
+                label.className = "about-fact-label";
+                label.textContent = labelText;
+
+                const value = document.createElement("strong");
+                value.className = "about-fact-value";
+                value.textContent = valueText;
+
+                fact.append(label, value);
+                fragment.appendChild(fact);
+            });
+            document.getElementById("albumFacts").replaceChildren(fragment);
+        }
+
+        renderSpotifyTracklist(data.tracks);
+    }
+
+    function renderSpotifyTracklist(tracks) {
+        if (!Array.isArray(tracks) || tracks.length === 0) {
+            showAlbumTracklistStatus("Spotify has no track list for this album.");
+            return;
+        }
+
+        const discNumbers = new Set(tracks.map(track => track.disc_number));
+        const hasMultipleDiscs = discNumbers.size > 1;
+        const list = document.createElement("ol");
+        list.className = "about-track-list";
+        tracks.forEach((track, index) => {
+            const item = document.createElement("li");
+            item.className = "about-track";
+
+            const number = document.createElement("span");
+            number.className = "about-track-number";
+            const trackNumber = track.track_number || index + 1;
+            number.textContent = hasMultipleDiscs
+                ? `${track.disc_number}-${trackNumber}`
+                : String(trackNumber);
+
+            const title = document.createElement("span");
+            title.className = "about-track-title";
+            title.textContent = track.name;
+
+            const duration = document.createElement("span");
+            duration.className = "about-track-duration";
+            duration.textContent = formatTrackDuration(track.duration_ms);
+
+            item.append(number, title, duration);
+            list.appendChild(item);
         });
+        document.getElementById("albumTracklist").replaceChildren(list);
+    }
+
+    async function loadSpotifyAlbumSummary(albumId) {
+        if (!albumId) {
+            showAlbumSummaryStatus("Select an album to see its Spotify details.");
+            return;
+        }
+
+        showAlbumSummaryStatus("Loading album details from Spotify...");
+        showAlbumTracklistStatus("Loading track list from Spotify...");
+        try {
+            const response = await fetch(
+                `/api/albums/summary?id=${encodeURIComponent(albumId)}`,
+                { headers: { "Accept": "application/json" } }
+            );
+            if (!response.ok) {
+                throw new Error(`Could not load album details (${response.status}).`);
+            }
+
+            const data = await response.json();
+            if (currentAlbum?.id === albumId) {
+                renderSpotifyAlbumSummary(data);
+            }
+        } catch (error) {
+            if (currentAlbum?.id !== albumId) {
+                return;
+            }
+            console.error("Could not load Spotify album details:", error);
+            showAlbumSummaryStatus("Spotify album details are unavailable right now.");
+            showAlbumTracklistStatus("Spotify album tracks are unavailable right now.");
+        }
+    }
+
+    function ratingStars(rating) {
+        const value = Math.max(0, Math.min(5, Math.round((Number(rating) || 0) * 2) / 2));
+        const fullStars = Math.floor(value);
+        const hasHalfStar = value % 1 !== 0;
+        return "★".repeat(fullStars) + (hasHalfStar ? "½" : "");
+    }
+
+    function averageRatingStars(rating) {
+        const value = Math.max(0, Math.min(5, Math.round((Number(rating) || 0) * 2) / 2));
+        return ratingStars(value) + "☆".repeat(5 - Math.ceil(value));
     }
 
     // Gets and renders reviews from backend API
@@ -1197,10 +1327,15 @@
                 headers: { 'Accept': 'application/json' }
             });
 
-            if (!response.ok) return;
+            if (!response.ok) {
+                throw new Error(`Could not load reviews (${response.status}).`);
+            }
 
             const data = await response.json();
-            const reviews = data.reviews || [];
+            const reviews = (data.reviews || []).filter(review =>
+                Number(review.rating) > 0 ||
+                (typeof review.body === "string" && review.body.trim())
+            );
 
             reviewList.replaceChildren();
 
@@ -1214,43 +1349,57 @@
             }
 
             reviews.forEach(reviewData => {
-                const card = document.createElement("article");
-                card.className = "review";
-                card.dataset.rating = reviewData.rating || 0;
+                const entry = document.createElement("article");
+                entry.className = "review-entry";
+                entry.dataset.rating = reviewData.rating || 0;
 
-                const header = document.createElement("div");
-                header.className = "review-header";
-
-                const avatar = document.createElement("div");
-                avatar.className = "review-avatar";
                 const authorName = reviewData.username || "User";
+                const content = document.createElement("div");
+                content.className = "review-entry-content";
+
+                const author = document.createElement("div");
+                author.className = "review-entry-author";
+
+                const avatar = document.createElement("span");
+                avatar.className = "review-entry-avatar";
                 avatar.textContent = authorName.charAt(0).toUpperCase();
 
-                const userInfo = document.createElement("div");
-                userInfo.className = "review-user-info";
+                const authorLabel = document.createElement("span");
+                authorLabel.textContent = authorName;
+                author.append(avatar, authorLabel);
 
-                const name = document.createElement("h3");
-                name.textContent = authorName;
+                const meta = document.createElement("div");
+                meta.className = "review-entry-meta";
 
-                const rating = document.createElement("div");
-                rating.className = "review-rating";
-                const starsCount = reviewData.rating || 0;
-                rating.textContent = "★".repeat(starsCount) + "☆".repeat(5 - starsCount);
+                const ratingValue = Number(reviewData.rating) || 0;
+                const rating = document.createElement("span");
+                rating.className = "review-entry-rating";
+                rating.textContent = ratingStars(ratingValue);
+                rating.setAttribute(
+                    "aria-label",
+                    ratingValue ? `${ratingValue} out of 5 stars` : "Not rated"
+                );
+                meta.appendChild(rating);
 
-                userInfo.append(name, rating);
-                header.append(avatar, userInfo);
+                if (reviewData.liked) {
+                    const liked = document.createElement("span");
+                    liked.className = "review-entry-like";
+                    liked.setAttribute("aria-label", "Liked");
+                    liked.textContent = "♥";
+                    meta.appendChild(liked);
+                }
 
-                const content = document.createElement("p");
-                content.textContent = reviewData.body || "";
+                content.append(author, meta);
 
-                const date = document.createElement("div");
-                date.className = "review-date";
-                date.textContent = reviewData.listened_on 
-                    ? new Date(reviewData.listened_on).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) 
-                    : new Date(reviewData.created_at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+                if (reviewData.body) {
+                    const body = document.createElement("p");
+                    body.className = "review-entry-text";
+                    body.textContent = reviewData.body;
+                    content.appendChild(body);
+                }
 
-                card.append(header, content, date);
-                reviewList.appendChild(card);
+                entry.appendChild(content);
+                reviewList.appendChild(entry);
             });
 
             updateAverageRating();
@@ -1365,180 +1514,61 @@
         }
     });
 
-    // Opening and closing for the review modal
-    function openPopup() {
-        reviewForm.reset();
-        setRating(0);
-        charCount.textContent = "0 / 5000";
-
-        const usernameInput = document.getElementById("reviewUsername");
-        const modalAvatar = document.querySelector(".review-modal .review-avatar");
-        if (usernameInput && modalAvatar) {
-            const username = usernameInput.value.trim();
-            if (username) {
-                modalAvatar.textContent = username.charAt(0).toUpperCase();
-            }
-        }
-
-        backdrop.hidden = false;
-        closeButton.focus();
-    }
-
-    function closePopup() {
-        backdrop.hidden = true;
-        openButton.focus();
-    }
-
-    openButton.addEventListener("click", openPopup);
-    closeButton.addEventListener("click", closePopup);
-    cancelButton.addEventListener("click", closePopup);
-
-    backdrop.addEventListener("click", event => {
-        if (event.target === backdrop) {
-            closePopup();
-        }
-    });
-
-    document.addEventListener("keydown", event => {
-        if (event.key === "Escape" && !backdrop.hidden) {
-            closePopup();
-        }
-    });
-
-    // Updates star selection UI states & hover interaction
-    function setRating(rating) {
-        selectedRating = rating;
-
-        starButtons.forEach(button => {
-            button.classList.toggle(
-                "selected",
-                Number(button.dataset.rating) <= rating
-            );
-        });
-
-        ratingHint.textContent = rating === 0
-            ? "Select a rating from 1 to 5 stars."
-            : `${rating} star${rating === 1 ? "" : "s"} selected.`;
-    }
-
-    starButtons.forEach((button, index) => {
-        button.addEventListener("click", () => {
-            setRating(Number(button.dataset.rating));
-        });
-
-        button.addEventListener("mouseenter", () => {
-            starButtons.forEach((btn, i) => {
-                btn.style.color = i <= index ? "var(--accent)" : "#536174";
-            });
-        });
-    });
-
-    starContainer.addEventListener("mouseleave", () => {
-        starButtons.forEach((btn, i) => {
-            const ratingNum = Number(btn.dataset.rating);
-            btn.style.color = ratingNum <= selectedRating ? "var(--accent)" : "#536174";
-        });
-    });
-
-    reviewText.addEventListener("input", () => {
-        charCount.textContent = `${reviewText.value.length} / 5000`;
-    });
-
-    // Server-Connected Review Submission Handler
-    reviewForm.addEventListener("submit", async event => {
-        event.preventDefault();
-
-        const username = document.getElementById("reviewUsername").value.trim();
-        const reviewContentText = reviewText.value.trim();
-
-        let currentAlbum = null;
-        try {
-            currentAlbum = JSON.parse(sessionStorage.getItem("selectedAlbum"));
-        } catch (e) {
-            console.error("Could not parse selected album", e);
-        }
-
-        if (!currentAlbum || !currentAlbum.id || !username || !reviewContentText || selectedRating === 0) {
-            return;
-        }
-
-        const submitButton = reviewForm.querySelector(".submit-review-button");
-        submitButton.disabled = true;
-        submitButton.textContent = "Submitting...";
-
-        try {
-            const response = await fetch('/api/reviews', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({
-                    spotify_album_id: currentAlbum.id,
-                    album_name: currentAlbum.title,
-                    artist_name: currentAlbum.artist,
-                    release_year: currentAlbum.release_year || '',
-                    cover_url: currentAlbum.album_cover_url || null,
-                    rating: selectedRating,
-                    body: reviewContentText,
-                    listened_on: new Date().toISOString().split('T')[0]
-                })
-            });
-
-            const data = await response.json();
-            if (!response.ok) {
-                throw new Error(data.error || 'Could not save your review.');
-            }
-
-            reviewForm.reset();
-            setRating(0);
-            charCount.textContent = "0 / 5000";
-            closePopup();
-
-            // Reload reviews so the new/updated review reflects instantly
-            loadAlbumReviews(currentAlbum.id);
-
-        } catch (error) {
-            alert(error.message || 'Could not save your review. Please try again.');
-        } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = "Submit Review";
-        }
+    openButton.addEventListener("click", () => {
+        reviewEditor.open(currentAlbum, currentUserReview, openButton);
     });
 
     // Calculates overall average score and updates histograms
     function updateAverageRating() {
-        const reviews = reviewList.querySelectorAll(".review");
-        const breakdown = [0, 0, 0, 0, 0, 0];
+        const reviews = reviewList.querySelectorAll(".review-entry");
+        const breakdown = Array(10).fill(0);
         let total = 0;
 
         reviews.forEach(review => {
             const rating = Number(review.dataset.rating);
             if (rating >= 0.5 && rating <= 5) {
                 total += rating;
-                breakdown[Math.ceil(rating)]++;
+                breakdown[Math.round(rating * 2) - 1]++;
             }
         });
 
-        const count = reviews.length;
-        const average = count ? total / count : 0;
+        const reviewCount = reviews.length;
+        const ratedCount = breakdown.reduce((sum, count) => sum + count, 0);
+        const average = ratedCount ? total / ratedCount : 0;
 
         document.getElementById("averageRating").textContent =
             average.toFixed(1);
 
-        const roundedAverage = Math.round(average);
-        document.getElementById("averageStars").textContent =
-            "★".repeat(roundedAverage) +
-            "☆".repeat(5 - roundedAverage);
+        const averageStars = document.getElementById("averageStars");
+        averageStars.textContent = averageRatingStars(average);
+        averageStars.setAttribute("aria-label", `Average rating ${average.toFixed(1)} out of 5`);
 
         document.getElementById("reviewCount").textContent =
-            `${count} review${count === 1 ? "" : "s"}`;
+            `${reviewCount} review${reviewCount === 1 ? "" : "s"}`;
 
-        for (let rating = 1; rating <= 5; rating++) {
-            const percentage = count ? (breakdown[rating] / count) * 100 : 0;
-            document.getElementById("bar" + rating).style.width = percentage + "%";
-            document.getElementById("count" + rating).textContent = breakdown[rating];
-        }
+        const maxBucketCount = Math.max(...breakdown);
+        const histogram = document.getElementById("ratingHistogram");
+        histogram.replaceChildren();
+        histogram.setAttribute(
+            "aria-label",
+            "Rating distribution: " + breakdown.map((count, index) =>
+                `${((index + 1) / 2).toFixed(1)} stars, ${count} ${count === 1 ? "review" : "reviews"}`
+            ).join("; ")
+        );
+        breakdown.forEach((count, index) => {
+            const rating = ((index + 1) / 2).toFixed(1);
+            const bin = document.createElement("div");
+            bin.className = "rating-bin";
+            bin.title = `${rating} stars: ${count} ${count === 1 ? "review" : "reviews"}`;
+            bin.setAttribute("aria-hidden", "true");
+            const bar = document.createElement("div");
+            bar.className = "rating-bin-bar";
+            bar.style.height = maxBucketCount
+                ? (count / maxBucketCount) * 100 + "%"
+                : "0%";
+            bin.appendChild(bar);
+            histogram.appendChild(bin);
+        });
     }
 
     // Load saved album from session storage
@@ -1551,13 +1581,21 @@
         console.error("Could not load saved album:", error);
     }
 
-    // Favourite button toggle
-    const favouriteButton = document.getElementById("favouriteButton");
-    favouriteButton.addEventListener("click", () => {
-        const isFavourite = favouriteButton.classList.toggle("favourited");
-        favouriteButton.textContent = isFavourite
-            ? "♥ Added to Favourites"
-            : "♡ Add to Favourites";
+    favouriteButton.addEventListener("click", toggleAlbumLike);
+
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+        try {
+            const response = await fetch("/logout", { method: "POST" });
+            if (!response.ok) {
+                throw new Error(`Logout failed with status ${response.status}`);
+            }
+        } catch (error) {
+            console.error("Could not log out:", error);
+            alert("Could not log out. Please try again.");
+            return;
+        }
+
+        window.location.replace("/login-page");
     });
     </script>
 

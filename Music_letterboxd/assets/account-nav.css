@@ -1,0 +1,54 @@
+.header-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
+.account-link {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    min-height: 46px;
+    padding: 4px 12px 4px 5px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #121923;
+    color: var(--text);
+}
+.account-link:hover { background: #263244; }
+.account-link:focus-visible {
+    outline: 2px solid var(--accent, #36d6ae);
+    outline-offset: 2px;
+}
+.account-avatar {
+    display: grid;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), #347ca5);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+}
+.account-name {
+    max-width: 160px;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+@media (max-width: 700px) {
+    .header-actions { gap: 8px; }
+    .account-link { min-height: 40px; padding: 3px 8px 3px 4px; }
+    .account-avatar { flex-basis: 32px; width: 32px; height: 32px; }
+    .account-name { max-width: 90px; font-size: 12px; }
+}
+@media (max-width: 400px) {
+    .account-name { display: none; }
+}
