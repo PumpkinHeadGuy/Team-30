@@ -22,6 +22,7 @@ import argparse
 import http.cookiejar
 import json
 import pathlib
+from profiling.tracing import label
 import subprocess
 import sys
 import time
@@ -40,6 +41,7 @@ except ImportError:
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
+from selenium.common.exceptions import StaleElementReferenceException
 
 HERE = pathlib.Path(__file__).resolve().parent
 BASE_URL = "http://127.0.0.1:8080"
@@ -250,6 +252,15 @@ class AlbumlyUITests(unittest.TestCase):
     def wait(self, condition):
         return WebDriverWait(self.d, TIMEOUT).until(condition)
 
+    def retry_stale(self, action, attempts=5):
+        """Run action(); if the page re-drew under it, look the elements up again and retry."""
+        for _ in range(attempts - 1):
+            try:
+                return action()
+            except StaleElementReferenceException:
+                time.sleep(0.3)
+        return action()
+
     def wait_ready(self):
         self.wait(lambda d: d.execute_script("return document.readyState") == "complete")
 
@@ -346,46 +357,46 @@ class AlbumlyUITests(unittest.TestCase):
 
     def test_profile_album_and_like_views(self):
         account = self.make_account()
-        liked = self.post_review(
-            account, album_name="Liked profile album", liked=True
-        )
-        unliked = self.post_review(
-            account, album_name="Unliked profile album", liked=False
-        )
+        liked = self.post_review(account, album_name="Liked profile album", liked=True)
+        unliked = self.post_review(account, album_name="Unliked profile album", liked=False)
         self.sign_in(account)
         self.open("/profile")
 
+        # Each tab click re-fetches and re-draws its lists, so elements are
+        # looked up again whenever the page re-draws under us.
         self.css('button[data-view="reviews"]').click()
         self.wait(lambda d: len(d.find_elements(
-            By.CSS_SELECTOR, "#reviewList .review-entry-actions button"
-        )) == 2)
-        self.css("#reviewList .review-entry-actions button").click()
+            By.CSS_SELECTOR, "#reviewList .review-entry-actions button")) == 2)
+        self.retry_stale(lambda: self.css("#reviewList .review-entry-actions button").click())
         self.wait_visible("#reviewBackdrop")
         self.assertEqual(self.css("#reviewModalTitle").text, "Edit review")
         self.css("#cancelReviewButton").click()
 
         self.css('button[data-view="albums"]').click()
         self.wait(lambda d: len(d.find_elements(
-            By.CSS_SELECTOR, "#albumsGrid .catalog-card"
-        )) == 2)
-        album_cards = self.d.find_elements(By.CSS_SELECTOR, "#albumsGrid .catalog-card")
-        self.assertEqual(
-            {card.find_element(By.TAG_NAME, "h3").text for card in album_cards},
-            {liked["album_name"], unliked["album_name"]},
-        )
+            By.CSS_SELECTOR, "#albumsGrid .catalog-card")) == 2)
+        names = self.retry_stale(lambda: {
+            card.find_element(By.TAG_NAME, "h3").text
+            for card in self.d.find_elements(By.CSS_SELECTOR, "#albumsGrid .catalog-card")
+        })
+        self.assertEqual(names, {liked["album_name"], unliked["album_name"]})
 
         self.css('button[data-view="likes"]').click()
         self.wait(lambda d: len(d.find_elements(
-            By.CSS_SELECTOR, "#likesGrid .catalog-card"
-        )) == 1)
-        liked_card = self.css("#likesGrid .catalog-card")
-        self.assertIn(liked["album_name"], liked_card.get_attribute("aria-label"))
-        liked_card.click()
+            By.CSS_SELECTOR, "#likesGrid .catalog-card")) == 1)
+
+        def open_liked_card():
+            card = self.css("#likesGrid .catalog-card")
+            label = card.get_attribute("aria-label")
+            card.click()
+        return label
+
+        label = self.retry_stale(open_liked_card)
+        self.assertIn(liked["album_name"], label)
         self.wait_url_ends("/Album_page.html")
         self.assertEqual(
             json.loads(self.d.execute_script(
-                "return sessionStorage.getItem('selectedAlbum')"
-            ))["id"],
+                "return sessionStorage.getItem('selectedAlbum')"))["id"],
             liked["spotify_album_id"],
         )
 
