@@ -22,7 +22,6 @@ import argparse
 import http.cookiejar
 import json
 import pathlib
-from profiling.tracing import label
 import subprocess
 import sys
 import time
