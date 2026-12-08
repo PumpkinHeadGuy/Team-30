@@ -9,7 +9,7 @@
     <script src="/assets/account-nav.js" defer></script>
 
     <style>
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
@@ -407,6 +407,16 @@
             color: var(--muted);
             font-size: 15px;
             margin: 0;
+        }
+
+        #albumArtist.is-clickable {
+            cursor: pointer;
+            transition: color 0.15s;
+        }
+
+        #albumArtist.is-clickable:hover {
+            color: var(--accent);
+            text-decoration: underline;
         }
 
         .dot-separator {
@@ -967,6 +977,7 @@
     const openButton = document.getElementById("openReviewButton");
     const favouriteButton = document.getElementById("favouriteButton");
     const favouriteStatus = document.getElementById("favouriteStatus");
+    const albumArtistEl = document.getElementById("albumArtist");
 
     let searchController = null;
     let searchTimeout = null;
@@ -979,6 +990,20 @@
                 loadAlbumLikeState(album)
             ]);
         }
+    });
+
+    function getPrimaryArtistName(artistValue) {
+        if (!artistValue) return "";
+        return String(artistValue).split(",")[0].trim();
+    }
+
+    albumArtistEl.addEventListener("click", () => {
+        const artistName = getPrimaryArtistName(currentAlbum?.artist || albumArtistEl.textContent);
+        if (!artistName || artistName === "Unknown artist") {
+            return;
+        }
+        window.location.href =
+            "/Search_page.html?q=" + encodeURIComponent(artistName) + "&artist=1";
     });
 
     function formatSpotifyReleaseDate(value, precision) {
@@ -1011,8 +1036,16 @@
         document.getElementById("albumTitle").textContent =
             album.title || "Unknown album";
 
-        document.getElementById("albumArtist").textContent =
-            album.artist || "Unknown artist";
+        const artistDisplay = album.artist || "Unknown artist";
+        albumArtistEl.textContent = artistDisplay;
+        const primaryArtist = getPrimaryArtistName(artistDisplay);
+        const canSearchArtist = Boolean(primaryArtist && primaryArtist !== "Unknown artist");
+        albumArtistEl.classList.toggle("is-clickable", canSearchArtist);
+        if (canSearchArtist) {
+            albumArtistEl.title = `View albums by ${primaryArtist}`;
+        } else {
+            albumArtistEl.removeAttribute("title");
+        }
 
         document.getElementById("albumReleaseDate").textContent =
             formatSpotifyReleaseDate(

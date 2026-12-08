@@ -217,12 +217,12 @@ def spotify_access_token():
         return _spotify_token["value"]
 
 
-def search_spotify_albums(query, limit=9):
+def search_spotify_albums(query, limit=9, offset=0):
     token = spotify_access_token()
     response = requests.get(
         "https://api.spotify.com/v1/search",
         headers={"Authorization": f"Bearer {token}"},
-        params={"q": query, "type": "album", "limit": limit},
+        params={"q": query, "type": "album", "limit": limit, "offset": offset},
         timeout=10,
     )
     if response.status_code == 401:
@@ -230,8 +230,9 @@ def search_spotify_albums(query, limit=9):
         _spotify_token["value"] = None
     response.raise_for_status()
 
+    payload = response.json().get("albums") or {}
     albums = []
-    for album in response.json().get("albums", {}).get("items", []):
+    for album in payload.get("items") or []:
         artists = album.get("artists") or []
         images = album.get("images") or []
         albums.append({
@@ -245,7 +246,34 @@ def search_spotify_albums(query, limit=9):
             "album_cover_url": images[0].get("url") if images else None,
             "spotify_url": (album.get("external_urls") or {}).get("spotify"),
         })
-    return albums
+    return albums, int(payload.get("total") or len(albums))
+
+
+def search_spotify_artists(query, limit=9, offset=0):
+    token = spotify_access_token()
+    response = requests.get(
+        "https://api.spotify.com/v1/search",
+        headers={"Authorization": f"Bearer {token}"},
+        params={"q": query, "type": "artist", "limit": limit, "offset": offset},
+        timeout=10,
+    )
+    if response.status_code == 401:
+        _spotify_token["value"] = None
+    response.raise_for_status()
+
+    payload = response.json().get("artists") or {}
+    artists = []
+    for artist in payload.get("items") or []:
+        images = artist.get("images") or []
+        artists.append({
+            "id": artist.get("id"),
+            "name": artist.get("name"),
+            "image_url": images[0].get("url") if images else None,
+            "genres": artist.get("genres") or [],
+            "followers": (artist.get("followers") or {}).get("total"),
+            "spotify_url": (artist.get("external_urls") or {}).get("spotify"),
+        })
+    return artists, int(payload.get("total") or len(artists))
 
 
 def spotify_album_summary(album_id):
@@ -335,6 +363,55 @@ def spotify_album_summary(album_id):
         "total_runtime_ms": total_runtime_ms,
         "tracks": tracks,
     }
+
+
+def spotify_artist_albums(artist_id, limit=10, offset=0):
+    if not SPOTIFY_ID_RE.fullmatch(artist_id):
+        raise ValueError("Invalid Spotify artist ID")
+
+    capped_limit = min(10, max(1, int(limit)))
+    safe_offset = min(990, max(0, int(offset)))
+    token = spotify_access_token()
+    headers = {"Authorization": f"Bearer {token}"}
+    response = requests.get(
+        f"https://api.spotify.com/v1/artists/{artist_id}/albums",
+        headers=headers,
+        params={
+            "include_groups": "album,single",
+            "market": SPOTIFY_MARKET,
+            "limit": capped_limit,
+            "offset": safe_offset,
+        },
+        timeout=10,
+    )
+    if response.status_code == 401:
+        _spotify_token["value"] = None
+    response.raise_for_status()
+
+    page = response.json()
+    items = page.get("items") or []
+    total = int(page.get("total") or len(items))
+    albums = []
+
+    for item in items:
+        album_id = item.get("id")
+        if not album_id:
+            continue
+        artists = item.get("artists") or []
+        images = item.get("images") or []
+        albums.append({
+            "id": album_id,
+            "title": item.get("name"),
+            "artist": ", ".join(a.get("name") for a in artists if a.get("name")) or "Unknown artist",
+            "release_year": (item.get("release_date") or "")[:4],
+            "release_date": item.get("release_date") or "",
+            "release_date_precision": item.get("release_date_precision") or "",
+            "album_type": item.get("album_type") or "",
+            "album_cover_url": images[0].get("url") if images else None,
+            "spotify_url": (item.get("external_urls") or {}).get("spotify"),
+        })
+
+    return albums, total
 
 
 # Validation helpers
@@ -770,12 +847,13 @@ class Server(BaseHTTPRequestHandler):
     def get_account(self, user):
         with db() as conn:
             row = conn.execute(
-                "SELECT username, email FROM users WHERE id = %s", (user.id,)
+                "SELECT username, email FROM users WHERE id = %s",
+                (user.id,),
             ).fetchone()
-        if not row:
-            self.send_json(404, {"error": "Account not found"})
-            return
-        self.send_json(200, {"username": row[0], "email": row[1] or ""})
+        self.send_json(200, {
+            "username": row[0] if row else user.username,
+            "email": row[1] if row else None,
+        })
 
     def save_account(self, raw, user):
         try:
@@ -854,6 +932,10 @@ class Server(BaseHTTPRequestHandler):
                 self.get_profile(user)
             elif path == "/api/albums":
                 self.search_albums(params)
+            elif path == "/api/artists":
+                self.search_artists(params)
+            elif path == "/api/artists/albums":
+                self.artist_albums(params)
             elif path == "/api/albums/summary":
                 self.album_summary(params)
             elif path == "/api/reviews":
@@ -942,14 +1024,15 @@ class Server(BaseHTTPRequestHandler):
             return
         try:
             limit = int(params.get("limit", ["9"])[0])
+            offset = int(params.get("offset", ["0"])[0])
         except (TypeError, ValueError):
-            self.send_json(400, {"error": "Limit must be between 1 and 10"})
+            self.send_json(400, {"error": "Invalid pagination parameters"})
             return
-        if not 1 <= limit <= 10:
-            self.send_json(400, {"error": "Limit must be between 1 and 10"})
+        if not (1 <= limit <= 10 and 0 <= offset <= 990):
+            self.send_json(400, {"error": "Pagination out of range"})
             return
         try:
-            albums = search_spotify_albums(query, limit=limit)
+            albums, total = search_spotify_albums(query, limit=limit, offset=offset)
         except (requests.RequestException, RuntimeError, KeyError, ValueError) as error:
             # Print the real reason in the server terminal (never sent to the browser).
             detail = ""
@@ -959,7 +1042,62 @@ class Server(BaseHTTPRequestHandler):
             self.log_error("Spotify search failed: %s%s", error, detail)
             self.send_json(502, {"error": "Spotify search is unavailable"})
             return
-        self.send_json(200, {"albums": albums})
+        self.send_json(200, {"albums": albums, "total": total, "offset": offset})
+
+    def search_artists(self, params):
+        query = params.get("q", [""])[0].strip()
+        if not query:
+            self.send_json(400, {"error": "Search query is required"})
+            return
+        if len(query) > 200:
+            self.send_json(400, {"error": "Search query is too long"})
+            return
+        try:
+            limit = int(params.get("limit", ["9"])[0])
+            offset = int(params.get("offset", ["0"])[0])
+        except (TypeError, ValueError):
+            self.send_json(400, {"error": "Invalid pagination parameters"})
+            return
+        if not (1 <= limit <= 10 and 0 <= offset <= 990):
+            self.send_json(400, {"error": "Pagination out of range"})
+            return
+        try:
+            artists, total = search_spotify_artists(query, limit=limit, offset=offset)
+        except (requests.RequestException, RuntimeError, KeyError, ValueError) as error:
+            detail = ""
+            response = getattr(error, "response", None)
+            if response is not None:
+                detail = f" | HTTP {response.status_code}: {response.text[:300]}"
+            self.log_error("Spotify artist search failed: %s%s", error, detail)
+            self.send_json(502, {"error": "Spotify search is unavailable"})
+            return
+        self.send_json(200, {"artists": artists, "total": total, "offset": offset})
+
+    def artist_albums(self, params):
+        artist_id = params.get("id", [""])[0]
+        if not SPOTIFY_ID_RE.fullmatch(artist_id):
+            self.send_json(400, {"error": "Valid Spotify artist ID is required"})
+            return
+        try:
+            limit = int(params.get("limit", ["10"])[0])
+            offset = int(params.get("offset", ["0"])[0])
+        except (TypeError, ValueError):
+            self.send_json(400, {"error": "Invalid pagination parameters"})
+            return
+        if not (1 <= limit <= 10 and 0 <= offset <= 990):
+            self.send_json(400, {"error": "Pagination out of range"})
+            return
+        try:
+            albums, total = spotify_artist_albums(artist_id, limit=limit, offset=offset)
+        except (requests.RequestException, RuntimeError, KeyError, ValueError) as error:
+            detail = ""
+            response = getattr(error, "response", None)
+            if response is not None:
+                detail = f" | HTTP {response.status_code}: {response.text[:300]}"
+            self.log_error("Spotify artist albums failed: %s%s", error, detail)
+            self.send_json(502, {"error": "Spotify artist albums are unavailable"})
+            return
+        self.send_json(200, {"albums": albums, "total": total, "offset": offset})
 
     def album_summary(self, params):
         album_id = params.get("id", [""])[0]
