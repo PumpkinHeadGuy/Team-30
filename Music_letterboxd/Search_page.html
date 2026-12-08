@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/assets/account-nav.css">
     <script src="/assets/account-nav.js" defer></script>
     <style>
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
@@ -193,6 +193,93 @@
             min-width: 0;
         }
 
+        /* Selected Artist Banner */
+        .selected-artist-banner {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 18px;
+            padding: 18px 20px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(167, 139, 250, 0.12), rgba(23, 31, 43, 0.95));
+        }
+
+        .selected-artist-banner[hidden] {
+            display: none;
+        }
+
+        .selected-artist-banner img,
+        .selected-artist-banner-placeholder {
+            width: 84px;
+            height: 84px;
+            flex: 0 0 84px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--purple);
+            background: #121923;
+        }
+
+        .selected-artist-banner-placeholder {
+            display: grid;
+            place-items: center;
+            color: var(--text);
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .selected-artist-banner-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .selected-artist-kicker {
+            display: inline-block;
+            margin-bottom: 4px;
+            color: var(--purple);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .selected-artist-banner-info h2 {
+            margin: 0 0 4px;
+            font-size: 24px;
+            overflow-wrap: anywhere;
+        }
+
+        .selected-artist-banner-info p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .selected-artist-banner-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .selected-artist-banner-actions a,
+        .selected-artist-banner-actions button {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #263244;
+            color: var(--text);
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .selected-artist-banner-actions a:hover,
+        .selected-artist-banner-actions button:hover {
+            background: #38465c;
+        }
+
         .search-sidebar {
             padding-top: 6px;
         }
@@ -208,13 +295,34 @@
             text-transform: uppercase;
         }
 
-        .search-sidebar p {
-            margin: 0;
-            padding: 9px;
-            border-radius: 4px;
+        .filter-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-btn {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .filter-btn:hover {
+            background: #1b2432;
+            color: var(--text);
+        }
+
+        .filter-btn.is-active {
+            border-color: var(--border);
             background: #263244;
             color: var(--text);
-            font-size: 14px;
+            font-weight: 600;
         }
 
         #searchStatus {
@@ -230,11 +338,25 @@
             text-transform: uppercase;
         }
 
+        .result-group-heading {
+            margin: 22px 0 4px;
+            color: var(--purple);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .result-group-heading:first-child {
+            margin-top: 8px;
+        }
+
         #albumResults {
             display: block;
         }
 
-        .album-result {
+        .album-result,
+        .artist-result {
             display: flex;
             align-items: flex-start;
             gap: 20px;
@@ -247,28 +369,50 @@
         }
 
         .album-result img,
-        .album-cover-placeholder {
+        .album-cover-placeholder,
+        .artist-result img,
+        .artist-avatar-placeholder {
             width: 88px;
             height: 88px;
             flex: 0 0 88px;
             object-fit: cover;
-            border-radius: 6px;
             background: #121923;
         }
 
+        .album-result img,
         .album-cover-placeholder {
+            border-radius: 6px;
+        }
+
+        .artist-result img,
+        .artist-avatar-placeholder {
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            transition: transform 0.15s, border-color 0.15s;
+        }
+
+        .artist-result img:hover,
+        .artist-result .artist-avatar-placeholder:hover {
+            transform: scale(1.04);
+            border-color: var(--accent);
+        }
+
+        .album-cover-placeholder,
+        .artist-avatar-placeholder {
             display: grid;
             place-items: center;
             color: var(--muted);
             font-size: 30px;
         }
 
-        .album-result-details {
+        .album-result-details,
+        .artist-result-details {
             min-width: 0;
             flex: 1;
         }
 
-        .album-result-actions {
+        .album-result-actions,
+        .artist-result-actions {
             display: flex;
             flex: 0 0 auto;
             flex-direction: column;
@@ -277,7 +421,8 @@
             margin-left: auto;
         }
 
-        .album-result-heading {
+        .album-result-heading,
+        .artist-result-heading {
             display: flex;
             align-items: baseline;
             flex-wrap: wrap;
@@ -287,33 +432,39 @@
             color: var(--text);
         }
 
-        .album-title-link:hover {
+        .album-title-link:hover,
+        .artist-title-link:hover {
             color: var(--accent);
         }
 
-        .album-result .album-title-link {
+        .album-result .album-title-link,
+        .artist-result .artist-title-link {
             display: block;
             margin: 0;
             color: var(--text);
         }
 
-        .album-result-year {
+        .album-result-year,
+        .artist-result-meta {
             color: var(--muted);
             font-size: 15px;
             font-weight: 400;
         }
 
-        .album-result p {
+        .album-result p,
+        .artist-result p {
             margin: 7px 0;
             color: var(--muted);
             font-size: 14px;
         }
 
-        .album-result a {
+        .album-result a,
+        .artist-result a {
             color: var(--accent);
         }
 
-        .album-result button {
+        .album-result button,
+        .artist-result button {
             margin: 0;
             padding: 8px 11px;
             border: 1px solid var(--border);
@@ -324,11 +475,13 @@
             cursor: pointer;
         }
 
-        .album-result button:hover {
+        .album-result button:hover,
+        .artist-result button:hover {
             background: #38465c;
         }
 
-        .album-result .spotify-link {
+        .album-result .spotify-link,
+        .artist-result .spotify-link {
             display: block;
             padding: 8px 11px;
             border: 1px solid var(--border);
@@ -338,9 +491,59 @@
             white-space: nowrap;
         }
 
-        .album-result .spotify-link:hover {
+        .album-result .spotify-link:hover,
+        .artist-result .spotify-link:hover {
             background: #263244;
             color: var(--text);
+        }
+
+        /* Bottom numbered page buttons */
+        .pagination-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 24px 0 8px;
+        }
+
+        .pagination-bar[hidden] {
+            display: none;
+        }
+
+        .page-btn {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 11px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--panel);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            background: #263244;
+            border-color: var(--accent);
+        }
+
+        .page-btn.is-active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .page-ellipsis {
+            padding: 0 4px;
+            color: var(--muted);
+            font-size: 13px;
         }
 
         @media (max-width: 700px) {
@@ -359,23 +562,31 @@
                 margin: 16px auto;
             }
             .search-sidebar { padding-top: 0; }
-            .album-result { gap: 14px; flex-wrap: wrap; }
+            .filter-list { flex-direction: row; flex-wrap: wrap; }
+            .filter-btn { width: auto; }
+            .selected-artist-banner { flex-wrap: wrap; }
+            .selected-artist-banner-actions { width: 100%; margin-left: 0; }
+            .album-result,
+            .artist-result { gap: 14px; flex-wrap: wrap; }
             .album-result img,
-            .album-cover-placeholder {
+            .album-cover-placeholder,
+            .artist-result img,
+            .artist-avatar-placeholder {
                 width: 72px;
                 height: 72px;
                 flex-basis: 72px;
             }
-            .album-result-actions {
+            .album-result-actions,
+            .artist-result-actions {
                 flex-direction: row;
                 justify-content: flex-start;
                 align-items: center;
                 width: calc(100% - 86px);
                 margin-left: 86px;
             }
-            .album-result-heading { font-size: 18px; }
+            .album-result-heading,
+            .artist-result-heading { font-size: 18px; }
         }
-
     </style>
 </head>
 <body>
@@ -414,12 +625,30 @@
     <!-- Search results appear here -->
     <section class="search-results-section" aria-label="Album search results">
         <div class="search-results-main">
+            <div class="selected-artist-banner" id="selectedArtistBanner" hidden>
+                <div id="selectedArtistPicWrap"></div>
+                <div class="selected-artist-banner-info">
+                    <span class="selected-artist-kicker">Selected Artist</span>
+                    <h2 id="selectedArtistName"></h2>
+                    <p id="selectedArtistMeta"></p>
+                </div>
+                <div class="selected-artist-banner-actions">
+                    <a id="selectedArtistSpotify" href="#" target="_blank" rel="noopener noreferrer" hidden>Open in Spotify ↗</a>
+                    <button type="button" id="clearSelectedArtistBtn">Back to search results</button>
+                </div>
+            </div>
+
             <div id="searchStatus">Search for an album or artist to get started.</div>
             <div id="albumResults"></div>
+            <nav class="pagination-bar" id="paginationBar" aria-label="Search results pages" hidden></nav>
         </div>
         <aside class="search-sidebar" aria-label="Search result type">
             <h2>Show results for</h2>
-            <p>Albums</p>
+            <div class="filter-list" role="group" aria-label="Filter by result type">
+                <button type="button" class="filter-btn is-active" data-filter="all">All</button>
+                <button type="button" class="filter-btn" data-filter="albums">Albums</button>
+                <button type="button" class="filter-btn" data-filter="artists">Artists</button>
+            </div>
         </aside>
     </section>
 
@@ -427,14 +656,44 @@
 
     <script src="/assets/review-editor.js"></script>
     <script>
+        const PAGE_SIZE = 10;
+        const MAX_OFFSET = 990;
+
         const searchForm = document.getElementById('topSearchForm');
         const searchInput = document.getElementById('topSearchInput');
         const searchDropdown = document.getElementById('searchDropdown');
         const searchStatus = document.getElementById('searchStatus');
         const albumResults = document.getElementById('albumResults');
+        const paginationBar = document.getElementById('paginationBar');
+        const filterButtons = Array.from(document.querySelectorAll('.filter-btn'));
+
+        const selectedArtistBanner = document.getElementById('selectedArtistBanner');
+        const selectedArtistPicWrap = document.getElementById('selectedArtistPicWrap');
+        const selectedArtistName = document.getElementById('selectedArtistName');
+        const selectedArtistMeta = document.getElementById('selectedArtistMeta');
+        const selectedArtistSpotify = document.getElementById('selectedArtistSpotify');
+        const clearSelectedArtistBtn = document.getElementById('clearSelectedArtistBtn');
 
         let searchController = null;
+        let dropdownController = null;
+        let artistAlbumsController = null;
         let searchTimeout = null;
+
+        let activeFilter = 'all';
+        let selectedArtist = null;
+        let selectedArtistPage = 1;
+        let selectedArtistTotal = 0;
+        let selectedArtistAlbums = [];
+
+        let lastResults = {
+            query: '',
+            page: 1,
+            albums: [],
+            albumsTotal: 0,
+            artists: [],
+            artistsTotal: 0
+        };
+
         const reviewEditor = window.createReviewEditor({
             onSaved: ({ data }) => {
                 searchStatus.textContent =
@@ -443,7 +702,6 @@
         });
 
         // Signed-out visitors go back to the login screen.
-        // (Supabase version: check sb.auth.getSession() instead.)
         (async function () {
             try {
                 const s = await (await fetch('/api/session')).json();
@@ -454,6 +712,133 @@
                 // Server unreachable: leave the page as is.
             }
         })();
+
+        function getArtistImageUrl(artist) {
+            return (
+                artist.image_url ||
+                artist.artist_image_url ||
+                artist.picture_url ||
+                artist.avatar_url ||
+                (Array.isArray(artist.images) && artist.images[0] ? artist.images[0].url : '') ||
+                ''
+            );
+        }
+
+        function getArtistName(artist) {
+            return artist.name || artist.artist || 'Unknown artist';
+        }
+
+        function formatArtistDetails(artist) {
+            const genresText = Array.isArray(artist.genres) && artist.genres.length
+                ? artist.genres.slice(0, 3).join(', ')
+                : (typeof artist.genres === 'string' && artist.genres.trim() ? artist.genres.trim() : '');
+            const followersText = typeof artist.followers === 'number'
+                ? artist.followers.toLocaleString() + ' followers'
+                : '';
+            return [genresText, followersText].filter(Boolean).join(' · ') || 'Artist';
+        }
+
+        function buildArtistPortraitEl(artist, extraClass) {
+            const name = getArtistName(artist);
+            const imageUrl = getArtistImageUrl(artist);
+            if (imageUrl) {
+                const img = document.createElement('img');
+                img.src = imageUrl;
+                img.alt = name + ' photo';
+                if (extraClass) img.className = extraClass;
+                return img;
+            }
+            const placeholder = document.createElement('div');
+            placeholder.className = 'artist-avatar-placeholder' + (extraClass ? ' ' + extraClass : '');
+            placeholder.textContent = name.charAt(0).toUpperCase() || '★';
+            return placeholder;
+        }
+
+        function renderSelectedArtistBanner(artist) {
+            if (!artist) {
+                selectedArtistBanner.hidden = true;
+                return;
+            }
+
+            const name = getArtistName(artist);
+            selectedArtistPicWrap.replaceChildren(buildArtistPortraitEl(artist, ''));
+            selectedArtistName.textContent = name;
+            selectedArtistMeta.textContent = formatArtistDetails(artist);
+
+            if (artist.spotify_url) {
+                selectedArtistSpotify.href = artist.spotify_url;
+                selectedArtistSpotify.hidden = false;
+            } else {
+                selectedArtistSpotify.href = '#';
+                selectedArtistSpotify.hidden = true;
+            }
+
+            selectedArtistBanner.hidden = false;
+        }
+
+        async function selectArtistAndLoadAlbums(artist, page = 1) {
+            if (!artist?.id) {
+                return;
+            }
+
+            selectedArtist = artist;
+            selectedArtistPage = Math.max(1, page);
+            selectedArtistAlbums = [];
+            renderSelectedArtistBanner(artist);
+            albumResults.replaceChildren();
+            paginationBar.hidden = true;
+            searchStatus.textContent = 'Loading albums for ' + getArtistName(artist) + '...';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (artistAlbumsController) {
+                artistAlbumsController.abort();
+            }
+            artistAlbumsController = new AbortController();
+
+            const offset = (selectedArtistPage - 1) * PAGE_SIZE;
+
+            try {
+                const response = await fetch(
+                    '/api/artists/albums?id=' + encodeURIComponent(artist.id) +
+                    '&limit=' + PAGE_SIZE + '&offset=' + offset,
+                    {
+                        signal: artistAlbumsController.signal,
+                        headers: { 'Accept': 'application/json' }
+                    }
+                );
+
+                if (response.status === 401 || response.status === 403) {
+                    window.location.replace('/');
+                    return;
+                }
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || 'Could not load artist albums.');
+                }
+
+                selectedArtistAlbums = Array.isArray(data.albums) ? data.albums : [];
+                selectedArtistTotal = Number(data.total) || selectedArtistAlbums.length;
+                renderMainResults();
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+                searchStatus.textContent = error.message || 'Could not load albums for this artist.';
+            }
+        }
+
+        clearSelectedArtistBtn.addEventListener('click', () => {
+            selectedArtist = null;
+            selectedArtistPage = 1;
+            selectedArtistTotal = 0;
+            selectedArtistAlbums = [];
+            renderSelectedArtistBanner(null);
+
+            const url = new URL(window.location.href);
+            url.searchParams.delete('artist');
+            history.replaceState({}, '', url);
+
+            renderMainResults();
+        });
 
         function createAlbumCard(album) {
             const card = document.createElement('article');
@@ -528,13 +913,265 @@
             return card;
         }
 
-        async function searchAlbums(query) {
+        function createArtistCard(artist) {
+            const card = document.createElement('article');
+            card.className = 'artist-result';
+
+            const artistName = getArtistName(artist);
+            const portrait = buildArtistPortraitEl(artist, '');
+            portrait.addEventListener('click', function (event) {
+                event.stopPropagation();
+                selectArtistAndLoadAlbums(artist, 1);
+            });
+
+            const details = document.createElement('div');
+            details.className = 'artist-result-details';
+
+            const heading = document.createElement('h3');
+            heading.className = 'artist-result-heading';
+
+            const nameButton = document.createElement('a');
+            nameButton.className = 'artist-title-link';
+            nameButton.href = '#artist-' + encodeURIComponent(artist.id || artistName);
+            nameButton.textContent = artistName;
+            nameButton.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                selectArtistAndLoadAlbums(artist, 1);
+            });
+
+            const meta = document.createElement('span');
+            meta.className = 'artist-result-meta';
+            meta.textContent = 'Artist';
+            heading.append(nameButton, meta);
+
+            const extra = document.createElement('p');
+            extra.textContent = formatArtistDetails(artist);
+            details.append(heading, extra);
+
+            const actions = document.createElement('div');
+            actions.className = 'artist-result-actions';
+
+            if (artist.spotify_url) {
+                const link = document.createElement('a');
+                link.className = 'spotify-link';
+                link.href = artist.spotify_url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = 'Open in Spotify ↗';
+                actions.appendChild(link);
+            }
+
+            const albumsButton = document.createElement('button');
+            albumsButton.type = 'button';
+            albumsButton.textContent = 'Show albums';
+            albumsButton.addEventListener('click', function (event) {
+                event.stopPropagation();
+                selectArtistAndLoadAlbums(artist, 1);
+            });
+            actions.appendChild(albumsButton);
+
+            card.append(portrait, details, actions);
+
+            card.addEventListener('click', function (event) {
+                if (event.target.closest('a, button')) {
+                    return;
+                }
+                selectArtistAndLoadAlbums(artist, 1);
+            });
+
+            return card;
+        }
+
+        function appendGroupHeading(label) {
+            const h = document.createElement('h2');
+            h.className = 'result-group-heading';
+            h.textContent = label;
+            albumResults.appendChild(h);
+        }
+
+        function buildPageNumbers(page, totalPages) {
+            if (totalPages <= 7) {
+                return Array.from({ length: totalPages }, (_, i) => i + 1);
+            }
+            const pages = new Set([1, totalPages, page - 1, page, page + 1]);
+            const sorted = Array.from(pages)
+                .filter(p => p >= 1 && p <= totalPages)
+                .sort((a, b) => a - b);
+
+            const items = [];
+            for (let i = 0; i < sorted.length; i++) {
+                if (i > 0 && sorted[i] - sorted[i - 1] > 1) {
+                    items.push('...');
+                }
+                items.push(sorted[i]);
+            }
+            return items;
+        }
+
+        function renderPagination(page, totalItems, onPageChange) {
+            paginationBar.replaceChildren();
+            const cappedTotal = Math.min(totalItems, MAX_OFFSET + PAGE_SIZE);
+            const totalPages = Math.ceil(cappedTotal / PAGE_SIZE);
+
+            if (totalPages <= 1) {
+                paginationBar.hidden = true;
+                return;
+            }
+
+            const prevBtn = document.createElement('button');
+            prevBtn.type = 'button';
+            prevBtn.className = 'page-btn';
+            prevBtn.textContent = '← Prev';
+            prevBtn.disabled = page <= 1;
+            prevBtn.addEventListener('click', () => onPageChange(page - 1));
+            paginationBar.appendChild(prevBtn);
+
+            buildPageNumbers(page, totalPages).forEach(entry => {
+                if (entry === '...') {
+                    const dots = document.createElement('span');
+                    dots.className = 'page-ellipsis';
+                    dots.textContent = '…';
+                    paginationBar.appendChild(dots);
+                    return;
+                }
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'page-btn' + (entry === page ? ' is-active' : '');
+                btn.textContent = String(entry);
+                if (entry === page) {
+                    btn.setAttribute('aria-current', 'page');
+                }
+                btn.addEventListener('click', () => {
+                    if (entry !== page) {
+                        onPageChange(entry);
+                    }
+                });
+                paginationBar.appendChild(btn);
+            });
+
+            const nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'page-btn';
+            nextBtn.textContent = 'Next →';
+            nextBtn.disabled = page >= totalPages;
+            nextBtn.addEventListener('click', () => onPageChange(page + 1));
+            paginationBar.appendChild(nextBtn);
+
+            paginationBar.hidden = false;
+        }
+
+        function renderMainResults() {
+            albumResults.replaceChildren();
+
+            if (selectedArtist) {
+                const artistName = getArtistName(selectedArtist);
+                if (selectedArtistAlbums.length === 0) {
+                    searchStatus.textContent = 'No albums found for ' + artistName + '.';
+                    paginationBar.hidden = true;
+                    return;
+                }
+                const startNum = (selectedArtistPage - 1) * PAGE_SIZE + 1;
+                const endNum = startNum + selectedArtistAlbums.length - 1;
+                searchStatus.textContent =
+                    artistName + ' · Showing ' + startNum + '–' + endNum +
+                    ' of ' + selectedArtistTotal.toLocaleString() + ' album(s)';
+                appendGroupHeading('Albums by ' + artistName);
+                selectedArtistAlbums.forEach(album => albumResults.appendChild(createAlbumCard(album)));
+                renderPagination(selectedArtistPage, selectedArtistTotal, (nextPage) => {
+                    selectArtistAndLoadAlbums(selectedArtist, nextPage);
+                });
+                return;
+            }
+
+            const { query, page, albums, albumsTotal, artists, artistsTotal } = lastResults;
+
+            if (!query) {
+                searchStatus.textContent = 'Search for an album or artist to get started.';
+                paginationBar.hidden = true;
+                return;
+            }
+
+            const showArtists = activeFilter === 'all' || activeFilter === 'artists';
+            const showAlbums = activeFilter === 'all' || activeFilter === 'albums';
+
+            const visibleArtists = showArtists ? artists : [];
+            const visibleAlbums = showAlbums ? albums : [];
+
+            if (visibleArtists.length === 0 && visibleAlbums.length === 0) {
+                searchStatus.textContent = 'No matches found for "' + query + '". Try another album or artist.';
+                paginationBar.hidden = true;
+                return;
+            }
+
+            const startNum = (page - 1) * PAGE_SIZE + 1;
+            const parts = [];
+            if (showArtists) {
+                parts.push(artistsTotal.toLocaleString() + ' artist(s)');
+            }
+            if (showAlbums) {
+                parts.push(albumsTotal.toLocaleString() + ' album(s)');
+            }
+            searchStatus.textContent =
+                'Page ' + page + ' (items ' + startNum + '–' + (startNum + PAGE_SIZE - 1) +
+                ') for "' + query + '" · ' + parts.join(', ');
+
+            if (showArtists && visibleArtists.length > 0) {
+                if (activeFilter === 'all') appendGroupHeading('Artists');
+                visibleArtists.forEach(artist => albumResults.appendChild(createArtistCard(artist)));
+            }
+
+            if (showAlbums && visibleAlbums.length > 0) {
+                if (activeFilter === 'all') appendGroupHeading('Albums');
+                visibleAlbums.forEach(album => albumResults.appendChild(createAlbumCard(album)));
+            }
+
+            const totalForFilter = activeFilter === 'artists'
+                ? artistsTotal
+                : activeFilter === 'albums'
+                    ? albumsTotal
+                    : Math.max(artistsTotal, albumsTotal);
+
+            renderPagination(page, totalForFilter, (nextPage) => {
+                searchAll(query, nextPage);
+            });
+        }
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeFilter = btn.dataset.filter;
+                filterButtons.forEach(b => b.classList.toggle('is-active', b === btn));
+                if (selectedArtist && activeFilter === 'artists') {
+                    selectedArtist = null;
+                    selectedArtistPage = 1;
+                    selectedArtistTotal = 0;
+                    selectedArtistAlbums = [];
+                    renderSelectedArtistBanner(null);
+
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('artist');
+                    history.replaceState({}, '', url);
+                }
+                renderMainResults();
+            });
+        });
+
+        async function searchAll(query, page = 1, autoSelectArtist = false) {
             query = query.trim();
             if (!query) {
                 return;
             }
 
-            // Cancel an older search if the user starts another.
+            const safePage = Math.max(1, page);
+            const offset = Math.min(MAX_OFFSET, (safePage - 1) * PAGE_SIZE);
+
+            selectedArtist = null;
+            selectedArtistPage = 1;
+            selectedArtistTotal = 0;
+            selectedArtistAlbums = [];
+            renderSelectedArtistBanner(null);
+
             if (searchController) {
                 searchController.abort();
             }
@@ -542,40 +1179,87 @@
 
             searchStatus.textContent = 'Searching...';
             albumResults.replaceChildren();
+            paginationBar.hidden = true;
 
-            // Keep the search in the URL so it can be shared or reloaded.
             const url = new URL(window.location.href);
             url.searchParams.set('q', query);
+            if (!autoSelectArtist) {
+                url.searchParams.delete('artist');
+            }
+            if (safePage > 1) {
+                url.searchParams.set('page', String(safePage));
+            } else {
+                url.searchParams.delete('page');
+            }
             history.replaceState({}, '', url);
 
             try {
-                // (Supabase version: add headers: { Authorization: 'Bearer ' + session.access_token })
-                const response = await fetch('/api/albums?q=' + encodeURIComponent(query), {
-                    signal: searchController.signal,
-                    headers: { 'Accept': 'application/json' }
-                });
+                const headers = { 'Accept': 'application/json' };
+                const qs = '?q=' + encodeURIComponent(query) + '&limit=' + PAGE_SIZE + '&offset=' + offset;
+                const [albumsRes, artistsRes] = await Promise.allSettled([
+                    fetch('/api/albums' + qs, { signal: searchController.signal, headers }),
+                    fetch('/api/artists' + qs, { signal: searchController.signal, headers })
+                ]);
 
-                if (response.status === 401 || response.status === 403) {
+                if (
+                    (albumsRes.status === 'fulfilled' && (albumsRes.value.status === 401 || albumsRes.value.status === 403)) ||
+                    (artistsRes.status === 'fulfilled' && (artistsRes.value.status === 401 || artistsRes.value.status === 403))
+                ) {
                     window.location.replace('/');
                     return;
                 }
 
-                const data = await response.json();
+                let albums = [];
+                let albumsTotal = 0;
+                let artists = [];
+                let artistsTotal = 0;
+                let errorMessage = '';
 
-                if (!response.ok) {
-                    throw new Error(data.error || 'Album search failed.');
+                if (albumsRes.status === 'fulfilled') {
+                    const data = await albumsRes.value.json().catch(() => ({}));
+                    if (albumsRes.value.ok && Array.isArray(data.albums)) {
+                        albums = data.albums;
+                        albumsTotal = Number(data.total) || albums.length;
+                    } else if (!albumsRes.value.ok) {
+                        errorMessage = data.error || 'Album search failed.';
+                    }
                 }
 
-                if (!Array.isArray(data.albums) || data.albums.length === 0) {
-                    searchStatus.textContent = 'No albums found. Try another album or artist.';
+                if (artistsRes.status === 'fulfilled') {
+                    const data = await artistsRes.value.json().catch(() => ({}));
+                    if (artistsRes.value.ok && Array.isArray(data.artists)) {
+                        artists = data.artists;
+                        artistsTotal = Number(data.total) || artists.length;
+                    } else if (!artistsRes.value.ok && !errorMessage) {
+                        errorMessage = data.error || 'Artist search failed.';
+                    }
+                }
+
+                if (errorMessage && albums.length === 0 && artists.length === 0) {
+                    throw new Error(errorMessage);
+                }
+
+                lastResults = {
+                    query,
+                    page: safePage,
+                    albums,
+                    albumsTotal,
+                    artists,
+                    artistsTotal
+                };
+
+                if (autoSelectArtist && artists.length > 0) {
+                    const exactMatch =
+                        artists.find(a => getArtistName(a).toLowerCase() === query.toLowerCase()) ||
+                        artists[0];
+                    await selectArtistAndLoadAlbums(exactMatch, safePage);
                     return;
                 }
 
-                searchStatus.textContent =
-                    'Showing matches for "' + query + '" · ' + data.albums.length + ' album(s)';
-                data.albums.forEach(function (album) {
-                    albumResults.appendChild(createAlbumCard(album));
-                });
+                renderMainResults();
+                if (safePage > 1) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
 
             } catch (error) {
                 if (error.name === 'AbortError') {
@@ -587,7 +1271,7 @@
             }
         }
 
-        // Live Search Typing 
+        // Live Search Typing (original album dropdown)
         searchInput.addEventListener("input", () => {
             const query = searchInput.value.trim();
             clearTimeout(searchTimeout);
@@ -604,16 +1288,16 @@
         });
 
         async function fetchAlbumsForDropdown(query) {
-            if (searchController) {
-                searchController.abort();
+            if (dropdownController) {
+                dropdownController.abort();
             }
 
-            searchController = new AbortController();
+            dropdownController = new AbortController();
 
             try {
                 const response = await fetch(
-                    "/api/albums?q=" + encodeURIComponent(query),
-                    { signal: searchController.signal }
+                    "/api/albums?q=" + encodeURIComponent(query) + "&limit=" + PAGE_SIZE,
+                    { signal: dropdownController.signal }
                 );
 
                 if (!response.ok) return;
@@ -684,14 +1368,17 @@
         searchForm.addEventListener('submit', function (event) {
             event.preventDefault();
             searchDropdown.hidden = true;
-            searchAlbums(searchInput.value);
+            searchAll(searchInput.value, 1, false);
         });
 
         // Search automatically if the page URL contains ?q=...
-        const initialQuery = new URLSearchParams(window.location.search).get('q');
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialQuery = urlParams.get('q');
+        const initialPage = Math.max(1, parseInt(urlParams.get('page') || '1', 10) || 1);
+        const autoSelectArtist = urlParams.get('artist') === '1';
         if (initialQuery) {
             searchInput.value = initialQuery;
-            searchAlbums(initialQuery);
+            searchAll(initialQuery, initialPage, autoSelectArtist);
         }
     </script>
 
