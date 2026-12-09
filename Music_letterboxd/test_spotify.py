@@ -1,6 +1,9 @@
+from re import search
 import unittest
 from unittest.mock import Mock, patch
-from xml.sax import handler
+from urllib import response
+
+from requests.api import get
 
 import server
 
@@ -179,12 +182,12 @@ class SpotifyAlbumSummaryTests(unittest.TestCase):
         }
         get.return_value = response
 
-        albums, total = server.search_spotify_albums("popular", limit=9, offset=0)
+        albums, total = server.search_spotify_albums("popular", limit=10, offset=0)
 
         self.assertEqual(len(albums), 10)
         self.assertEqual(get.call_args.kwargs["params"]["limit"], 10)
 
-    @patch("server.search_spotify_albums", return_value=[{"id": "album-1"}] * 10)
+    @patch("server.search_spotify_albums", return_value=([{"id": "album-1"}] * 10, 10))
     def test_album_search_endpoint_accepts_ten_results(self, search):
         handler = server.Server.__new__(server.Server)
         handler.send_json = Mock()
@@ -194,7 +197,7 @@ class SpotifyAlbumSummaryTests(unittest.TestCase):
 
         search.assert_called_once_with("popular", limit=10, offset=0)
         handler.send_json.assert_called_once_with(
-            200, {"albums": [{"id": "album-1"}] * 10}
+            200, {"albums": [{"id": "album-1"}] * 10, "total": 10, "offset": 0}
         )
 
     @patch("server.search_spotify_albums")
