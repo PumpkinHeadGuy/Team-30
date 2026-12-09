@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import Mock, patch
+from xml.sax import handler
 
 import server
 
@@ -153,7 +154,7 @@ class SpotifyAlbumSummaryTests(unittest.TestCase):
         }
         get.return_value = response
 
-        albums = server.search_spotify_albums("Test Album")
+        albums, total = server.search_spotify_albums("Test Album", limit = 9, offset = 0)
 
         self.assertEqual(albums[0]["release_year"], "2020")
         self.assertEqual(albums[0]["release_date"], "2020-05-01")
@@ -178,7 +179,7 @@ class SpotifyAlbumSummaryTests(unittest.TestCase):
         }
         get.return_value = response
 
-        albums = server.search_spotify_albums("popular", limit=10)
+        albums, total = server.search_spotify_albums("popular", limit=9, offset=0)
 
         self.assertEqual(len(albums), 10)
         self.assertEqual(get.call_args.kwargs["params"]["limit"], 10)
@@ -191,7 +192,7 @@ class SpotifyAlbumSummaryTests(unittest.TestCase):
 
         handler.search_albums({"q": ["popular"], "limit": ["10"]})
 
-        search.assert_called_once_with("popular", limit=10)
+        search.assert_called_once_with("popular", limit=10, offset=0)
         handler.send_json.assert_called_once_with(
             200, {"albums": [{"id": "album-1"}] * 10}
         )
@@ -206,7 +207,7 @@ class SpotifyAlbumSummaryTests(unittest.TestCase):
 
         search.assert_not_called()
         handler.send_json.assert_called_once_with(
-            400, {"error": "Limit must be between 1 and 10"}
+            400, {"error": "Pagination out of range"}
         )
 
 
